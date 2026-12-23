@@ -4,7 +4,9 @@ import { requireUser } from "@/lib/auth-middleware";
 import { normalizeTicketCode, SEAT_HOLD_MS } from "@/lib/event-utils";
 import { isExampleSlug } from "@/lib/examples";
 import { CLOSED, onlinePaymentOpen, refreshTarget, startCheckout } from "@/lib/checkout.server";
+import { gateReport } from "@/lib/gate.server";
 import { forget, remember } from "@/lib/memo";
+import { eventHasEnded, eventSummary, publicTicket } from "@/lib/ticket-shape";
 import { activePlan, loadPricing, planPrice } from "@/lib/plans";
 
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
@@ -133,7 +135,6 @@ const eventFields = z.object({
       }),
     )
     .max(20),
-  staff_emails: z.array(z.string().trim().toLowerCase().email()).max(20),
 });
 
 function earlyBirdActive(until) {
@@ -390,7 +391,7 @@ export const getEventDashboard = createServerFn({ method: "GET" })
       throw error;
     }
 
-    const [rsvps, gifts, messages, tickets, visitTrend, activations, pledges] = await Promise.all([
+    const [rsvps, gifts, messages, tickets, visitTrend, activations, pledges, gate] = await Promise.all([
       b.entities.Rsvp.filter({ event_id: event.id }, { sort: "-created_date", limit: 500 }),
       b.entities.Gift.filter({ event_id: event.id }, { sort: "-created_date", limit: 500 }),
       b.entities.GuestMessage.filter(
@@ -406,6 +407,10 @@ export const getEventDashboard = createServerFn({ method: "GET" })
       event.kind === "soutien"
         ? b.entities.Pledge.filter({ event_id: event.id }, { sort: "-created_date", limit: 300 })
         : [],
+      // Les liens des agents ouvrent la porte : réservés au propriétaire, même si la page est publique.
+      event.kind === "billetterie" && (event.created_by_id === context.user.id || context.user.role === "admin")
+        ? gateReport(service(context), event.id)
+        : null,
     ]);
 
     const rsvpList = asArray(rsvps);
@@ -461,6 +466,7 @@ export const getEventDashboard = createServerFn({ method: "GET" })
       gifts: giftList,
       tickets: allTickets,
       pledges: asArray(pledges),
+      gate,
       plan: {
         active: activePlan(activations, event.id),
         waiting:
@@ -863,35 +869,6 @@ async function uniqueTicketCode(b) {
   return `${randomTicketCode()}-${Date.now().toString(36).toUpperCase()}`;
 }
 
-function eventHasEnded(eventDate) {
-  const [datePart] = String(eventDate || "").split("T");
-  const [year, month, day] = datePart.split("-").map(Number);
-  if (!year || !month || !day) return false;
-  // Une soirée continue après minuit : les billets restent valables jusqu'au lendemain midi.
-  return Date.UTC(year, month - 1, day, 23, 59) + 12 * 3600 * 1000 < Date.now();
-}
-
-const eventSummary = (event) => ({
-  slug: event.slug,
-  names: event.names,
-  event_date: event.event_date,
-  venue_name: event.venue_name || "",
-  venue_address: event.venue_address || "",
-});
-
-const publicTicket = (ticket) => ({
-  code: ticket.code,
-  status: ticket.status,
-  used_at: ticket.used_at || "",
-  type_name: ticket.ticket_type_name,
-  price: Number(ticket.price) || 0,
-  currency: ticket.currency || "FCFA",
-  first_name: ticket.buyer_first_name,
-  last_name: ticket.buyer_last_name || "",
-  reference: ticket.reference || "",
-  method: ticket.method || "wave",
-});
-
 export const purchaseTicket = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -1016,48 +993,4 @@ export const getTicketByCode = createServerFn({ method: "GET" })
       },
       expired: eventHasEnded(event.event_date),
     };
-  });
-
-// Le changement ne se fait que si le billet est encore dans l'état attendu : deux scans simultanés ne passent pas tous les deux.
-async function moveTicket(b, id, from, values) {
-  const result = await b.entities.Ticket.updateMany({ id, status: from }, { $set: values });
-  return (result?.updated ?? 0) === 1;
-}
-
-const canScan = (event, user) =>
-  user.role === "admin" ||
-  event.created_by_id === user.id ||
-  (event.staff_emails ?? []).includes(String(user.email || "").toLowerCase());
-
-export const verifyTicket = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(z.object({ code: z.string().min(3).max(120) }))
-  .handler(async ({ data, context }) => {
-    const b = service(context);
-    const key = normalizeTicketCode(data.code);
-    if (!key) return { status: "introuvable" };
-
-    const found = asArray(await b.entities.Ticket.filter({ code_key: key }, { limit: 1 }))[0];
-    if (!found) return { status: "introuvable" };
-
-    let event = null;
-    try {
-      event = await b.entities.Event.get(found.event_id);
-    } catch (error) {
-      if (error?.status !== 404) throw error;
-    }
-    if (!event) return { status: "introuvable" };
-    if (!canScan(event, context.user)) return { status: "non_autorise" };
-
-    const ticket = publicTicket(found);
-    const info = eventSummary(event);
-    if (eventHasEnded(event.event_date)) return { status: "expire", ticket, event: info };
-    if (found.status === "annule") return { status: "annule", ticket, event: info };
-    if (found.status === "utilise") return { status: "deja_utilise", ticket, event: info };
-    if (found.status === "en_attente") return { status: "a_payer", ticket, event: info };
-
-    const usedAt = new Date().toISOString();
-    const entered = await moveTicket(b, found.id, found.status, { status: "utilise", used_at: usedAt });
-    if (!entered) return { status: "deja_utilise", ticket, event: info };
-    return { status: "valide", ticket: { ...ticket, status: "utilise", used_at: usedAt }, event: info };
   });

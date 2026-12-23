@@ -2,6 +2,7 @@ import Logo from "@/components/brand/Logo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import OrganizerNav from "@/components/nav/OrganizerNav";
 import { useAuth } from "@/lib/AuthContext";
+import { verifyTicket } from "@/lib/gate-fns";
 import VerifyPanel from "@/components/verify/VerifyPanel";
 
 export const Route = createFileRoute("/verifier")({
@@ -42,11 +43,11 @@ function VerifyPage() {
 
         <div className="mt-6">
           {isAuthenticated ? (
-            <VerifyPanel />
+            <VerifyPanel verify={(code) => verifyTicket({ data: { code } })} />
           ) : isLoadingAuth ? null : (
             <div className="surface-card rounded-3xl p-6 text-center">
               <p className="text-[14px] leading-relaxed text-plum/75">
-                Seuls l'organisateur et son équipe peuvent valider les billets.
+                Agent à l'entrée ? Ouvrez le lien que l'organisateur vous a envoyé. Organisateur ? Connectez-vous.
               </p>
               <Link
                 to="/login"
@@ -60,7 +61,7 @@ function VerifyPage() {
         </div>
 
         <p className="mt-8 text-center text-[11px] text-plum/40">
-          Réservé au staff à l'entrée ·{" "}
+          Réservé au contrôle à l'entrée ·{" "}
           <Link to="/" className="underline">
             Retour à l'accueil
           </Link>

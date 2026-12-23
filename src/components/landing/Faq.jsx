@@ -19,7 +19,7 @@ const QUESTIONS = [
   },
   {
     q: "Comment contrôler les billets à l'entrée ?",
-    a: "Ouvrez « Scanner » sur votre téléphone et visez le QR code. Xéwlé répond tout de suite : valide, déjà utilisé ou expiré.",
+    a: "Créez un agent par entrée et envoyez-lui son lien. Il scanne avec son téléphone, sans compte : vert, il laisse passer ; rouge, il refuse. Vous voyez combien de personnes chacun a fait entrer ou refusées.",
   },
   {
     q: "Puis-je modifier ma page après l'avoir partagée ?",

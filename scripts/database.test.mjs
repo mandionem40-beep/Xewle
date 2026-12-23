@@ -120,3 +120,11 @@ test("un organisateur n'a jamais deux retraits en cours", async () => {
   await db.exec(`update public.withdrawals set status = 'traite' where host_id = '${OTHER}'`);
   await db.exec(ask);
 });
+
+test("les liens des agents et le journal d'entrée restent invisibles hors du serveur", async () => {
+  await db.exec(`insert into public.gate_agents (event_id, host_id, name, token) select id, created_by_id, 'Moussa', repeat('a', 32) from public.events limit 1`);
+  for (const table of ["gate_agents", "scans", "gate_tally"]) {
+    await assert.rejects(as(OWNER, `select * from public.${table}`), /permission denied/);
+    await assert.rejects(as(null, `select * from public.${table}`), /permission denied/);
+  }
+});

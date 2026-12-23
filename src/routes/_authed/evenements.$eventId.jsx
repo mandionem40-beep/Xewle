@@ -29,6 +29,7 @@ import GuestbookList from "@/components/dashboard/GuestbookList";
 import PledgeList from "@/components/dashboard/PledgeList";
 import PlanStatus from "@/components/dashboard/PlanStatus";
 import TicketStats from "@/components/dashboard/TicketStats";
+import GatePanel from "@/components/dashboard/GatePanel";
 import TicketList from "@/components/dashboard/TicketList";
 import {
   AlertDialog,
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/_authed/evenements/$eventId")({
 });
 
 function EventDashboardPage() {
-  const { event, rsvps, gifts, tickets, messages, stats, plan, pledges } = Route.useLoaderData();
+  const { event, rsvps, gifts, tickets, messages, stats, plan, pledges, gate } = Route.useLoaderData();
   const navigate = useNavigate();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -159,7 +160,10 @@ function EventDashboardPage() {
       <VisitsChart data={stats.visitsByDay} />
 
       {isTicketing ? (
-        <TicketList tickets={tickets} />
+        <>
+          {gate ? <GatePanel event={event} gate={gate} /> : null}
+          <TicketList tickets={tickets} />
+        </>
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-2">

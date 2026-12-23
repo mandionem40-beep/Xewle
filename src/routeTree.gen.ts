@@ -22,6 +22,7 @@ import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
 import { Route as AuthedProfilRouteImport } from './routes/_authed/profil'
 import { Route as ApiPaiementRouteImport } from './routes/api.paiement'
 import { Route as ESlugRouteImport } from './routes/e.$slug'
+import { Route as EntreeTokenRouteImport } from './routes/entree.$token'
 import { Route as PaiementIdRouteImport } from './routes/paiement.$id'
 import { Route as TicketCodeRouteImport } from './routes/ticket.$code'
 import { Route as AuthedEvenementsEventIdRouteImport } from './routes/_authed/evenements.$eventId'
@@ -92,6 +93,11 @@ const ESlugRoute = ESlugRouteImport.update({
   path: '/e/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntreeTokenRoute = EntreeTokenRouteImport.update({
+  id: '/entree/$token',
+  path: '/entree/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaiementIdRoute = PaiementIdRouteImport.update({
   id: '/paiement/$id',
   path: '/paiement/$id',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
   '/e/$slug': typeof ESlugRoute
+  '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
   '/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
   '/e/$slug': typeof ESlugRoute
+  '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
   '/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_authed/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
   '/e/$slug': typeof ESlugRoute
+  '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
   '/_authed/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/api/paiement'
     | '/e/$slug'
+    | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
     | '/evenements/$eventId'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/api/paiement'
     | '/e/$slug'
+    | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
     | '/evenements/$eventId'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authed/profil'
     | '/api/paiement'
     | '/e/$slug'
+    | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
     | '/_authed/evenements/$eventId'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   VerifierRoute: typeof VerifierRoute
   ApiPaiementRoute: typeof ApiPaiementRoute
   ESlugRoute: typeof ESlugRoute
+  EntreeTokenRoute: typeof EntreeTokenRoute
   PaiementIdRoute: typeof PaiementIdRoute
   TicketCodeRoute: typeof TicketCodeRoute
 }
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ESlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entree/$token': {
+      id: '/entree/$token'
+      path: '/entree/$token'
+      fullPath: '/entree/$token'
+      preLoaderRoute: typeof EntreeTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/paiement/$id': {
       id: '/paiement/$id'
       path: '/paiement/$id'
@@ -417,6 +437,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifierRoute: VerifierRoute,
   ApiPaiementRoute: ApiPaiementRoute,
   ESlugRoute: ESlugRoute,
+  EntreeTokenRoute: EntreeTokenRoute,
   PaiementIdRoute: PaiementIdRoute,
   TicketCodeRoute: TicketCodeRoute,
 }

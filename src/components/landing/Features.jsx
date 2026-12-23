@@ -38,7 +38,7 @@ const FEATURES = [
   {
     icon: ScanLine,
     title: "Contrôle à l'entrée",
-    text: "Scannez le billet : l'app répond VALIDE, DÉJÀ UTILISÉ ou EXPIRÉ. Un billet déjà passé est signalé.",
+    text: "Chaque agent reçoit son lien et scanne : vert, la personne entre ; rouge, elle est refusée. Vous suivez le bilan de chacun.",
   },
   {
     icon: BarChart3,

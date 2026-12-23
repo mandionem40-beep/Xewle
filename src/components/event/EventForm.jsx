@@ -58,7 +58,6 @@ const toForm = (event) => {
       countdown_enabled: true,
       ticket_types: [],
       promo_codes: [],
-      staff_emails: "",
       organizer_name: "",
       needs: [],
       published: true,
@@ -98,7 +97,6 @@ const toForm = (event) => {
     promo_codes: Array.isArray(event.promo_codes) ? event.promo_codes : [],
     organizer_name: event.organizer_name || "",
     needs: Array.isArray(event.needs) ? event.needs : [],
-    staff_emails: (event.staff_emails ?? []).join(", "),
     published: event.published !== false,
   };
 };
@@ -185,16 +183,9 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
         return;
       }
     }
-    const staff = form.staff_emails.split(/[\s,;]+/).filter(Boolean);
-    const wrongEmail = staff.find((email) => !/^[^@]+@[^@]+\.[^@]+$/.test(email));
-    if (isTicketing && wrongEmail) {
-      setError(`L'e-mail « ${wrongEmail} » de l'équipe n'est pas valide.`);
-      return;
-    }
     setError("");
     onSubmit({
       ...form,
-      staff_emails: isTicketing ? staff : [],
       organizer_name: form.organizer_name.trim(),
       sponsors: form.sponsors
         .filter((sponsor) => String(sponsor.name || "").trim())
@@ -536,20 +527,6 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
             Xéwlé encaisse les ventes pour vous, sans afficher votre numéro. Demandez ensuite votre retrait depuis
             votre espace.
           </p>
-
-          <Field label="Équipe à l'entrée (facultatif)">
-            <Input
-              value={form.staff_emails}
-              onChange={(event) => set({ staff_emails: event.target.value })}
-              placeholder="awa@exemple.com, moussa@exemple.com"
-              inputMode="email"
-              autoCapitalize="none"
-              className={inputClass}
-            />
-            <p className="text-[12px] text-plum/60">
-              Ces personnes pourront scanner les billets avec leur propre compte Xéwlé.
-            </p>
-          </Field>
 
           <p className="rounded-xl bg-gold/10 px-3 py-2.5 text-[11px] leading-relaxed text-plum/60">
             Le prix affiché est le prix payé par l'acheteur : la commission Xéwlé est retenue sur
