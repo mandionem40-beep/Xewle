@@ -28,15 +28,9 @@ export default function GiftDialog({ event }) {
   const [amount, setAmount] = useState(isSupport ? 5000 : 10000);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [method, setMethod] = useState(event.online_payment ? "en_ligne" : "especes");
   const [reference, setReference] = useState("");
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
-
-  const methods = [
-    { value: "en_ligne", label: t("gift.online") },
-    { value: "especes", label: t("gift.cash") },
-  ].filter((item) => item.value === "especes" || event.online_payment);
 
   const mutation = useMutation({
     mutationFn: (payload) => submitGift({ data: payload }),
@@ -67,7 +61,6 @@ export default function GiftDialog({ event }) {
       slug: event.slug,
       sender_name: name.trim() || "Anonyme",
       amount: Number(amount),
-      method,
       message: message.trim(),
     });
   };
@@ -116,11 +109,7 @@ export default function GiftDialog({ event }) {
             <p className="mt-4 font-display text-2xl text-plum">{formatAmount(amount)}</p>
 
             <div className="mt-4 rounded-2xl border border-plum/10 bg-ivory/60 p-4 text-left">
-              {demo ? (
-                <p className="text-[13px] leading-relaxed text-plum/75">{t("gift.demo")}</p>
-              ) : (
-                <p className="text-[12px] leading-relaxed text-plum/70">{t("gift.cashNote")}</p>
-              )}
+              {demo ? <p className="text-[13px] leading-relaxed text-plum/75">{t("gift.demo")}</p> : null}
 
               {reference ? (
                 <p className="mt-3 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-plum/45">
@@ -182,28 +171,6 @@ export default function GiftDialog({ event }) {
                 maxLength={120}
                 className="border-plum/15 bg-ivory/40 text-plum placeholder:text-plum/30"
               />
-            </div>
-
-            <div>
-              <Label className="text-[11px] uppercase tracking-[0.15em] text-plum/50">
-                {t("gift.method")}
-              </Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {methods.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => setMethod(item.value)}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] transition ${
-                      method === item.value
-                        ? "border-plum bg-plum text-ivory"
-                        : "border-plum/15 text-plum/60 hover:border-plum/40"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="space-y-1.5">

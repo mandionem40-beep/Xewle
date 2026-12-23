@@ -72,7 +72,7 @@ export default function BalanceCard({ finances }) {
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-ivory/65">
-        Votre numéro n'est jamais affiché sur vos pages. Les espèces reçues en main propre ne figurent pas ici.
+        Votre numéro n'est jamais affiché sur vos pages.
       </p>
 
       <WithdrawalList withdrawals={withdrawals} />

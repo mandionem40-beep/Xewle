@@ -63,7 +63,7 @@ export default function TicketSection({ event }) {
                   </div>
                   <button
                     type="button"
-                    disabled={soldOut || closed}
+                    disabled={soldOut || closed || (!event.online_payment && (type.current_price ?? type.price) > 0)}
                     onClick={() => {
                       setSelectedId(type.id);
                       setOpen(true);
@@ -84,7 +84,7 @@ export default function TicketSection({ event }) {
             ? "La billetterie est fermée : l'événement est passé."
             : event.online_payment
               ? "Paiement par Wave, Orange Money ou carte · prix final sans frais ajouté · billet délivré dès le paiement reçu."
-              : "Paiement en espèces à l'entrée · prix final sans frais ajouté."}
+              : "Le paiement en ligne ouvre bientôt. Revenez dans peu de temps pour prendre votre billet."}
         </p>
       </div>
 

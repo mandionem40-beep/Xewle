@@ -22,7 +22,11 @@ export default function GiftSection({ event, total, supporters }) {
               {t("gift.text")}
             </p>
             <div className="mt-6">
-              <GiftDialog event={event} />
+              {event.online_payment ? (
+                <GiftDialog event={event} />
+              ) : (
+                <p className="text-[13px] text-plum/70">{t("gift.soon")}</p>
+              )}
             </div>
             {event.kind === "soutien" ? (
             <p className="mx-auto mt-4 max-w-sm text-[12px] leading-relaxed text-plum/65">
@@ -30,9 +34,9 @@ export default function GiftSection({ event, total, supporters }) {
               Xéwlé ne vérifie pas les collectes : donnez à des personnes ou associations que vous connaissez.
             </p>
           ) : null}
-          <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-plum/35">
-              {event.online_payment ? "Wave · Orange Money · Carte" : "Espèces"}
-            </p>
+            {event.online_payment ? (
+              <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-plum/35">Wave · Orange Money · Carte</p>
+            ) : null}
           </div>
         ) : null}
       </div>

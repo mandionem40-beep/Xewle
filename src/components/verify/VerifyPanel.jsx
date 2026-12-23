@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { verifyTicket } from "@/lib/server-fns";
-import { formatAmount, formatEventDate } from "@/lib/event-utils";
+import { formatEventDate } from "@/lib/event-utils";
 
 const formatDateTime = (value) => {
   if (!value) return "";
@@ -44,7 +44,7 @@ const RESULT_STYLES = {
     icon: Clock,
     label: "NON PAYÉ",
     tone: "border-amber-500/40 bg-amber-50 text-amber-800",
-    note: "Paiement non reçu. Faites payer en espèces avant de laisser entrer.",
+    note: "Paiement non reçu : ne laissez pas entrer. L'acheteur doit payer en ligne depuis la page de l'événement.",
   },
   annule: {
     icon: XCircle,
@@ -242,17 +242,6 @@ export default function VerifyPanel() {
                 </p>
               ) : null}
             </div>
-          ) : null}
-
-          {result.status === "a_payer" ? (
-            <button
-              type="button"
-              disabled={mutation.isPending}
-              onClick={() => mutation.mutate({ code: result.ticket.code, paid: true })}
-              className="btn-plum mt-4 h-12 w-full rounded-full text-[14px] font-medium text-ivory disabled:opacity-60"
-            >
-              {formatAmount(result.ticket.price)} reçus en espèces, laisser entrer
-            </button>
           ) : null}
 
           {result.event ? (

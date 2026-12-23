@@ -1,23 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
-import { Check, LoaderCircle as Loader2 } from "lucide-react";
-import { setGiftStatus } from "@/lib/server-fns";
+import { Check } from "lucide-react";
 import { formatAmount, formatShortDate } from "@/lib/event-utils";
 
 const METHOD_LABELS = {
   en_ligne: "En ligne",
   wave: "Wave",
   orange_money: "Orange Money",
-  especes: "Espèces",
 };
 
 export default function GiftList({ gifts, support = false }) {
-  const router = useRouter();
-  const mutation = useMutation({
-    mutationFn: (payload) => setGiftStatus({ data: payload }),
-    onSuccess: () => router.invalidate(),
-  });
-
   return (
     <div className="surface-card rounded-3xl p-5">
       <div className="flex items-center justify-between">
@@ -50,18 +40,8 @@ export default function GiftList({ gifts, support = false }) {
                     </span>
                   ) : gift.status === "annule" ? (
                     <span className="mt-1 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700">Non reçu</span>
-                  ) : gift.collected_by === "plateforme" ? (
-                    <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">Paiement non terminé</span>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => mutation.mutate({ id: gift.id, status: "recu" })}
-                      disabled={mutation.isPending}
-                      className="mt-1 inline-flex items-center gap-1 rounded-full border border-plum/15 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-plum/60 transition hover:border-plum/40 hover:text-plum"
-                    >
-                      {mutation.isPending ? <Loader2 className="size-2.5 animate-spin" /> : null}
-                      Marquer reçu
-                    </button>
+                    <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">Paiement non terminé</span>
                   )}
                 </div>
               </div>
@@ -77,7 +57,7 @@ export default function GiftList({ gifts, support = false }) {
       )}
 
       <p className="mt-4 rounded-xl bg-gold/10 px-3 py-2 text-[10px] leading-relaxed text-plum/50">
-        Les paiements en ligne s'ajoutent tout seuls à votre solde. Pour des espèces, appuyez sur « Marquer reçu ».
+        Les paiements en ligne s'ajoutent tout seuls à votre solde.
       </p>
     </div>
   );

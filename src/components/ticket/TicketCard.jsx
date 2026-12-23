@@ -1,5 +1,6 @@
 import { CalendarDays, MapPin, Ticket } from "lucide-react";
-import { formatAmount, formatEventDate, ticketQrUrl } from "@/lib/event-utils";
+import { qrImage } from "@/lib/qr";
+import { formatAmount, formatEventDate } from "@/lib/event-utils";
 
 export default function TicketCard({ ticket, event, innerRef }) {
   const holder = `${ticket.first_name || ""} ${ticket.last_name || ""}`.trim();
@@ -44,9 +45,8 @@ export default function TicketCard({ ticket, event, innerRef }) {
               </div>
             ) : (
               <img
-                src={ticket.qr || ticketQrUrl(ticket.code)}
+                src={qrImage(ticket.code)}
                 alt={`QR code ${ticket.code}`}
-                crossOrigin="anonymous"
                 className="size-[104px] object-contain sm:size-[116px]"
               />
             )}

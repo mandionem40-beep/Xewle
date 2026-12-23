@@ -92,8 +92,8 @@ function AdminPage() {
         >
           <Wallet className="mt-0.5 size-5 shrink-0" />
           <span>
-            <span className="font-medium">Branchez PayDunya ou PayTech en production.</span> En attendant, vos
-            organisateurs ne peuvent encaisser que des espèces.
+            <span className="font-medium">Branchez PayDunya ou PayTech en production.</span> En attendant, aucun
+            billet payant ni cadeau ne peut être réglé.
           </span>
         </a>
       )}

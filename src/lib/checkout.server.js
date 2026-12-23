@@ -111,7 +111,7 @@ export async function closeCheckout(b, checkout, status) {
       b.entities[checkout.kind].get(checkout.target_id).catch(() => null),
       b.entities.Checkout.count({ target_id: checkout.target_id, status: "paye", id: { $ne: checkout.id } }),
     ]);
-    if (!target || others > 0 || target.collected_by === "organisateur") final = "doublon";
+    if (!target || others > 0) final = "doublon";
   }
   await b.entities.Checkout.updateMany(
     { id: checkout.id, status: { $in: ["ouvert", "echoue"] } },

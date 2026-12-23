@@ -13,19 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { purchaseTicket } from "@/lib/server-fns";
 import { goToPayment } from "@/lib/go-to-payment";
-import { formatAmount, ticketQrUrl } from "@/lib/event-utils";
-
-const METHODS = [
-  { value: "en_ligne", label: "Wave, Orange Money ou carte" },
-  { value: "especes", label: "Espèces à l'entrée" },
-];
+import { qrImage } from "@/lib/qr";
+import { formatAmount } from "@/lib/event-utils";
 
 export default function TicketDialog({ event, initialTypeId, open, onOpenChange }) {
   const [typeId, setTypeId] = useState(initialTypeId ?? "");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
-  const [method, setMethod] = useState(event.online_payment ? "en_ligne" : "especes");
   const [promo, setPromo] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -83,13 +78,10 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
       last_name: lastName.trim(),
       phone: phone.trim(),
       promo_code: matchedPromo ? matchedPromo.code : "",
-      method,
     });
   };
 
   const waiting = result?.ticket.status === "en_attente";
-  const methods = METHODS.filter((item) => item.value === "especes" || event.online_payment);
-
   return (
     <Dialog
       open={open}
@@ -125,7 +117,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-plum/10 bg-ivory/60 p-3 text-left">
               {waiting ? null : (
                 <img
-                  src={ticketQrUrl(result.ticket.code, 240)}
+                  src={qrImage(result.ticket.code)}
                   alt={`QR ${result.ticket.code}`}
                   className="size-16 rounded-lg bg-white p-1"
                 />
@@ -144,12 +136,8 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
                 <p className="text-[13px] leading-relaxed text-plum/75">
                   Ceci est une page d'exemple : n'envoyez pas d'argent.
                 </p>
-              ) : !waiting ? (
-                <p className="text-[13px] leading-relaxed text-plum/75">Entrée gratuite : rien à régler.</p>
               ) : (
-                <p className="text-[13px] leading-relaxed text-plum/75">
-                  Payez en espèces à l'entrée : présentez le code ci-dessus.
-                </p>
+                <p className="text-[13px] leading-relaxed text-plum/75">Entrée gratuite : rien à régler.</p>
               )}
             </div>
 
@@ -251,26 +239,6 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
               />
             </div>
 
-            <div>
-              <Label className="text-[11px] uppercase tracking-[0.15em] text-plum/50">Paiement</Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {methods.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => setMethod(item.value)}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] transition ${
-                      method === item.value
-                        ? "border-plum bg-plum text-ivory"
-                        : "border-plum/15 text-plum/60 hover:border-plum/40"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="space-y-1.5">
               <Label
                 htmlFor="ticket-promo"
@@ -310,7 +278,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
                   </p>
                 ) : null}
                 <p className="mt-1 text-plum/50">
-                  Prix final : aucun frais n'est ajouté à l'acheteur.
+                  Prix final, sans frais ajouté. Paiement en ligne par Wave, Orange Money ou carte.
                 </p>
               </div>
             ) : null}
@@ -326,10 +294,8 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
                 <Loader2 className="size-4 animate-spin" />
               ) : total <= 0 ? (
                 "Obtenir mon billet"
-              ) : method === "en_ligne" ? (
-                `Payer ${formatAmount(total)}`
               ) : (
-                "Réserver ma place"
+                `Payer ${formatAmount(total)}`
               )}
             </button>
           </form>

@@ -60,8 +60,8 @@ function TicketPage() {
             <p className="mt-1">
               {online
                 ? `Il reste ${formatAmount(ticket.price)} à payer. Votre place est gardée 2 h.`
-                : `${formatAmount(ticket.price)} à régler à l'entrée. Référence ${ticket.reference}.`}{" "}
-              Gardez cette page : le QR code s'affiche dès que le paiement est reçu.
+                : "Billet d'exemple : n'envoyez pas d'argent."}{" "}
+              {online ? "Gardez cette page : le QR code s'affiche dès que le paiement est reçu." : null}
             </p>
             {online ? (
               <PayButton action={() => payTicket({ data: { code: ticket.code } })} className="mt-3 w-full">

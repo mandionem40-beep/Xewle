@@ -8,8 +8,8 @@ export default function TicketStats({ stats }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Ticket} label="Billets payés" value={stats.ticketsSold} hint={stats.ticketsWaiting ? `${stats.ticketsWaiting} à confirmer` : "Tous types"} />
-        <StatTile icon={TrendingUp} label="Montant des billets" value={stats.revenue} format={formatAmount} hint={stats.waitingAmount ? `${formatAmount(stats.waitingAmount)} à confirmer` : "Paiements confirmés"} />
+        <StatTile icon={Ticket} label="Billets payés" value={stats.ticketsSold} hint={stats.ticketsWaiting ? `${stats.ticketsWaiting} non terminés` : "Tous types"} />
+        <StatTile icon={TrendingUp} label="Montant des billets" value={stats.revenue} format={formatAmount} hint={stats.waitingAmount ? `${formatAmount(stats.waitingAmount)} non terminés` : "Paiements confirmés"} />
         <StatTile
           icon={UserCheck}
           label="Utilisés"

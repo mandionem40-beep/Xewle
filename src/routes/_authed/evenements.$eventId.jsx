@@ -120,7 +120,7 @@ function EventDashboardPage() {
         </div>
       </div>
 
-      <SharePanel slug={event.slug} kind={event.kind} />
+      <SharePanel event={event} />
       <PlanStatus plan={plan} />
 
       {isTicketing ? (
@@ -149,8 +149,8 @@ function EventDashboardPage() {
             format={formatAmount}
             hint={
               stats.giftsPending > 0
-                ? `${formatAmount(stats.giftsPending)} en attente`
-                : "Aucun montant en attente"
+                ? `${formatAmount(stats.giftsPending)} non terminés`
+                : "Paiements en ligne reçus"
             }
           />
         </div>

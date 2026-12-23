@@ -228,7 +228,6 @@ const holdsSeat = (eventId) => ({
   event_id: eventId,
   $or: [
     { status: { $in: PAID } },
-    { status: "en_attente", method: "especes" },
     { status: "en_attente", created_date: { $gt: new Date(Date.now() - SEAT_HOLD_MS).toISOString() } },
   ],
 });
@@ -709,7 +708,6 @@ export const submitGift = createServerFn({ method: "POST" })
       slug: z.string().min(1).max(140),
       sender_name: z.string().min(1).max(120),
       amount: z.number().min(500).max(20000000),
-      method: z.enum(["en_ligne", "especes"]),
       message: z.string().max(600),
     }),
   )
@@ -719,7 +717,7 @@ export const submitGift = createServerFn({ method: "POST" })
     if (!event || event.published === false) throw refuse("Événement introuvable", 404);
     // Une page d'exemple ne demande jamais d'argent réel.
     const demo = isExampleSlug(event.slug);
-    const online = !demo && data.method === "en_ligne";
+    const online = !demo;
     if (online && !(await onlinePaymentOpen(b))) throw refuse(CLOSED, 503);
     const reference = `XW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random()
       .toString(36)
@@ -731,7 +729,7 @@ export const submitGift = createServerFn({ method: "POST" })
       sender_name: data.sender_name,
       amount: data.amount,
       currency: "FCFA",
-      method: data.method,
+      method: "en_ligne",
       reference,
       message: data.message,
       status: "en_attente",
@@ -823,21 +821,6 @@ export const deleteMessage = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const setGiftStatus = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(
-    z.object({
-      id: z.string().min(1).max(120),
-      status: z.enum(["en_attente", "recu"]),
-    }),
-  )
-  .handler(async ({ data, context }) => {
-    const gift = await ownedRecord(context, "Gift", data.id);
-    if (gift.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xéwlé", 409);
-    await service(context).entities.Gift.update(data.id, { status: data.status });
-    return { ok: true };
-  });
-
 export const searchPlaces = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ query: z.string().min(3).max(140) }))
@@ -918,7 +901,6 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       last_name: z.string().min(1).max(80),
       phone: z.string().max(40),
       promo_code: z.string().max(30),
-      method: z.enum(["en_ligne", "especes"]),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -967,7 +949,7 @@ export const purchaseTicket = createServerFn({ method: "POST" })
     const price = Math.max(0, Math.round(basePrice * (1 - discount / 100)));
 
     const demo = isExampleSlug(event.slug);
-    const online = !demo && price > 0 && data.method === "en_ligne";
+    const online = !demo && price > 0;
     if (online && !(await onlinePaymentOpen(b))) throw refuse(CLOSED, 503);
 
     const created = await b.entities.Ticket.create({
@@ -983,7 +965,7 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       phone: data.phone,
       code,
       code_key: normalizeTicketCode(code),
-      method: data.method,
+      method: "en_ligne",
       reference,
       // Un billet payant n'est valable qu'après confirmation du paiement ; un billet gratuit l'est tout de suite.
       status: price > 0 ? "en_attente" : "valide",
@@ -1036,20 +1018,6 @@ export const getTicketByCode = createServerFn({ method: "GET" })
     };
   });
 
-// Espèces reçues par l'organisateur : le billet devient valable, sans rien ajouter au solde retirable.
-export const settleTicket = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(z.object({ id: z.string().min(1).max(120), action: z.enum(["confirmer", "annuler"]) }))
-  .handler(async ({ data, context }) => {
-    const ticket = await ownedRecord(context, "Ticket", data.id);
-    if (ticket.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xéwlé", 409);
-    const done = await moveTicket(service(context), ticket.id, "en_attente", {
-      status: data.action === "confirmer" ? "valide" : "annule",
-    });
-    if (!done) throw refuse("Ce billet a déjà été traité", 409);
-    return { ok: true };
-  });
-
 // Le changement ne se fait que si le billet est encore dans l'état attendu : deux scans simultanés ne passent pas tous les deux.
 async function moveTicket(b, id, from, values) {
   const result = await b.entities.Ticket.updateMany({ id, status: from }, { $set: values });
@@ -1063,7 +1031,7 @@ const canScan = (event, user) =>
 
 export const verifyTicket = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ code: z.string().min(3).max(120), paid: z.boolean().optional() }))
+  .validator(z.object({ code: z.string().min(3).max(120) }))
   .handler(async ({ data, context }) => {
     const b = service(context);
     const key = normalizeTicketCode(data.code);
@@ -1086,12 +1054,10 @@ export const verifyTicket = createServerFn({ method: "POST" })
     if (eventHasEnded(event.event_date)) return { status: "expire", ticket, event: info };
     if (found.status === "annule") return { status: "annule", ticket, event: info };
     if (found.status === "utilise") return { status: "deja_utilise", ticket, event: info };
-    if (found.status === "en_attente" && !data.paid) return { status: "a_payer", ticket, event: info };
+    if (found.status === "en_attente") return { status: "a_payer", ticket, event: info };
 
     const usedAt = new Date().toISOString();
-    // Réglé en espèces à la porte : cet argent n'est pas passé par Xéwlé, il ne doit pas gonfler le solde.
-    const cash = found.status === "en_attente" ? { method: "especes", collected_by: "organisateur" } : {};
-    const entered = await moveTicket(b, found.id, found.status, { status: "utilise", used_at: usedAt, ...cash });
+    const entered = await moveTicket(b, found.id, found.status, { status: "utilise", used_at: usedAt });
     if (!entered) return { status: "deja_utilise", ticket, event: info };
     return { status: "valide", ticket: { ...ticket, status: "utilise", used_at: usedAt }, event: info };
   });

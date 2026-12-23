@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, MessageCircle, Share2 } from "lucide-react";
+import EventQr from "@/components/dashboard/EventQr";
 import { copyText } from "@/lib/clipboard";
 
-export default function SharePanel({ slug, kind = "faire_part" }) {
+export default function SharePanel({ event }) {
+  const { slug, kind } = event;
   const [copied, setCopied] = useState(false);
-  const url = useMemo(
-    () => (typeof window === "undefined" ? "" : `${window.location.origin}/e/${slug}`),
-    [slug],
-  );
+  const [url, setUrl] = useState("");
+  useEffect(() => setUrl(`${window.location.origin}/e/${slug}`), [slug]);
 
   const copy = async () => {
     if (!(await copyText(url, "Lien copié"))) return;
@@ -65,6 +65,8 @@ export default function SharePanel({ slug, kind = "faire_part" }) {
         Publiez ce lien sur vos statuts ou dans vos groupes WhatsApp : vos invités n'ont pas besoin
         de créer un compte.
       </p>
+
+      <EventQr url={url} event={event} />
     </div>
   );
 }
