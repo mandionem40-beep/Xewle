@@ -1,4 +1,5 @@
 import { CalendarDays, ChevronDown, MapPin } from "lucide-react";
+import GoldFrame from "@/components/landing/GoldFrame";
 import { Image } from "@/components/ui/image";
 import Countdown from "@/components/event/Countdown";
 import InvitationLangSwitcher from "@/components/event/InvitationLangSwitcher";
@@ -22,6 +23,7 @@ export default function InvitationHero({ event }) {
       ) : (
         <div className="plum-gradient grain absolute inset-0 -z-10" />
       )}
+      {["mariage", "bapteme"].includes(event.event_type) ? <GoldFrame className="-z-10 opacity-90" /> : null}
       <div className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-plum-deep/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-[78%] bg-gradient-to-t from-plum-deep via-plum-deep/85 via-45% to-transparent" />
 

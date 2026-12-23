@@ -6,6 +6,7 @@ import EventTypes from "@/components/landing/EventTypes";
 import Examples from "@/components/landing/Examples";
 import Features from "@/components/landing/Features";
 import Steps from "@/components/landing/Steps";
+import Faq from "@/components/landing/Faq";
 import CtaBand from "@/components/landing/CtaBand";
 
 export const Route = createFileRoute("/")({
@@ -28,10 +29,11 @@ function LandingPage() {
       <SiteHeader />
       <main>
         <LandingHero />
-        <EventTypes />
         <Examples />
+        <EventTypes />
         <Features />
         <Steps />
+        <Faq />
         <CtaBand />
       </main>
       <SiteFooter />

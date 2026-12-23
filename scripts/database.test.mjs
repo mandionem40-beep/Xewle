@@ -1,4 +1,5 @@
 // Rejoue la migration et l'import sur un vrai Postgres en mémoire, puis vérifie les règles d'accès.
+/* global URL */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, test } from "node:test";

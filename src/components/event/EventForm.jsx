@@ -128,6 +128,12 @@ function Field({ label, children }) {
 
 const inputClass = "border-plum/15 bg-ivory/40 text-plum placeholder:text-plum/30";
 
+const BABY_THEMES = [
+  { value: "fille", label: "Une fille", colors: "linear-gradient(135deg, #fbd3e0, #d9749b)" },
+  { value: "garcon", label: "Un garçon", colors: "linear-gradient(135deg, #cfe8fb, #4a9ad6)" },
+  { value: "doux", label: "Surprise", colors: "linear-gradient(135deg, #f1e3c4, #8fb09a)" },
+];
+
 export default function EventForm({ initial, onSubmit, submitting, submitLabel }) {
   const [form, setForm] = useState(() => toForm(initial));
   const [error, setError] = useState("");
@@ -298,6 +304,28 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
             ))}
           </div>
         </Field>
+
+        {form.event_type === "bapteme" ? (
+          <Field label="Votre bébé">
+            <div className="grid grid-cols-3 gap-2">
+              {BABY_THEMES.map(({ value, label, colors }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={form.theme === value}
+                  onClick={() => set({ theme: value, palette: null })}
+                  className={`rounded-2xl border p-3 text-center text-[13px] font-medium text-plum transition active:scale-95 ${
+                    form.theme === value ? "border-plum ring-2 ring-plum/20" : "border-plum/15 hover:border-plum/35"
+                  }`}
+                >
+                  <span className="mx-auto mb-2 block size-9 rounded-full border border-white shadow-md" style={{ backgroundImage: colors }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-plum/60">Toute la page prend la couleur choisie.</p>
+          </Field>
+        ) : null}
 
         <Field label={pick("Noms du faire-part", "Nom de l'événement", "Nom de l'action")}>
           <Input

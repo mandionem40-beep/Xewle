@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoogleIcon } from "./GoogleIcon";
-import { supabase } from "@/lib/supabase";
-import { authMessage } from "@/lib/auth-messages";
-import { authUrl, returnToSearch } from "@/lib/authReturnTo";
+import { GoogleButton, useGoogleEnabled } from "@/components/auth/GoogleButton";
+import { returnToSearch } from "@/lib/authReturnTo";
 
 // Small pieces the auth pages share.
 
@@ -32,29 +30,19 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
   );
 }
 
-async function signInWithGoogle(returnTo) {
-  const { error } = await supabase().auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: authUrl("/login", returnTo) },
-  });
-  if (error) throw error;
-}
-
-export function GoogleButton({ returnTo, onError }) {
+// Google d'abord, puis l'e-mail.
+export function GoogleChoice({ returnTo, onError }) {
+  const enabled = useGoogleEnabled();
+  if (!enabled) return null;
   return (
-    <Button
-      type="button"
-      variant="outline"
-      className="btn-glass mb-6 h-12 w-full rounded-full text-sm font-medium"
-      onClick={() => signInWithGoogle(returnTo).catch((err) => onError(authMessage(err, "La connexion avec Google a échoué.")))}
-    >
-      <GoogleIcon className="mr-2 h-5 w-5" />
-      Continuer avec Google
-    </Button>
+    <>
+      <GoogleButton returnTo={returnTo} onError={onError} className="mb-6 w-full" />
+      <OrDivider />
+    </>
   );
 }
 
-export function OrDivider() {
+function OrDivider() {
   return (
     <div className="relative mb-6">
       <div className="absolute inset-0 flex items-center">

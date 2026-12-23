@@ -1,3 +1,4 @@
+import Marquee from "@/components/landing/Marquee";
 import { Cake, Church, Gem, GraduationCap, Heart, Mic, PartyPopper, Trophy, Briefcase, BookOpen, HandHeart, MoonStar, School } from "lucide-react";
 
 const FAIRE_PART = [
@@ -21,7 +22,7 @@ const SOUTIEN = [
   { icon: HandHeart, label: "Associations", text: "Montrez l'objectif, les besoins et ce qui a déjà été réuni." },
 ];
 
-function Group({ eyebrow, title, items }) {
+function Group({ eyebrow, title, items, reverse }) {
   return (
     <div>
       <div className="flex items-center gap-3">
@@ -29,11 +30,16 @@ function Group({ eyebrow, title, items }) {
         <span className="h-px flex-1 bg-plum/10" />
         <p className="text-[11px] text-plum/45">{title}</p>
       </div>
-      <div className="snap-row mt-5 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(({ icon: Icon, label, text }) => (
+      <div className="-mx-5 mt-5">
+        <Marquee
+          items={items}
+          label={eyebrow}
+          speed={26}
+          reverse={reverse}
+          itemClassName="w-64"
+          renderItem={({ icon: Icon, label, text }) => (
           <div
-            key={label}
-            className="surface-card group rounded-3xl p-6 transition hover:-translate-y-1 hover:border-gold/50 hover:bg-white hover:shadow-[0_24px_50px_-30px_rgba(91,26,58,0.4)]"
+            className="surface-card group h-full rounded-3xl p-6 transition hover:-translate-y-1 hover:border-gold/50 hover:bg-white hover:shadow-[0_24px_50px_-30px_rgba(91,26,58,0.4)]"
           >
             <span className="grid size-11 place-items-center rounded-full bg-plum/5 text-plum transition group-hover:bg-gold/20 group-hover:text-plum">
               <Icon className="size-5" />
@@ -41,7 +47,8 @@ function Group({ eyebrow, title, items }) {
             <h3 className="mt-5 font-display text-xl text-plum">{label}</h3>
             <p className="mt-2 text-[13px] leading-relaxed text-plum/60">{text}</p>
           </div>
-        ))}
+          )}
+        />
       </div>
     </div>
   );
@@ -49,7 +56,7 @@ function Group({ eyebrow, title, items }) {
 
 export default function EventTypes() {
   return (
-    <section id="evenements" className="border-y border-plum/10 bg-white/60">
+    <section id="evenements" className="overflow-hidden border-y border-plum/10 bg-white/60">
       <div className="mx-auto max-w-6xl space-y-14 px-5 py-14 sm:py-20">
         <div className="max-w-xl">
           <p className="eyebrow text-gold">Pour chaque occasion</p>
@@ -65,7 +72,7 @@ export default function EventTypes() {
         </div>
 
         <Group eyebrow="Faire-part" title="RSVP & cadeaux" items={FAIRE_PART} />
-        <Group eyebrow="Billetterie" title="Tickets & QR code" items={BILLETTERIE} />
+        <Group eyebrow="Billetterie" title="Tickets & QR code" items={BILLETTERIE} reverse />
         <Group eyebrow="Appel à soutien" title="Dons & bénévoles" items={SOUTIEN} />
       </div>
     </section>

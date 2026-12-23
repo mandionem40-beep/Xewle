@@ -94,7 +94,7 @@ const eventFields = z.object({
   fund_enabled: z.boolean(),
   countdown_enabled: z.boolean(),
   published: z.boolean(),
-  theme: z.enum(["elegant", "doux", "festif", "concert", "ecole", "sport", "soiree", "pro", "solidaire", "ramadan"]),
+  theme: z.enum(["elegant", "doux", "garcon", "fille", "festif", "concert", "ecole", "sport", "soiree", "pro", "solidaire", "ramadan"]),
   plan: z.enum(["decouverte", "pack", "pro"]),
   promo_codes: z
     .array(

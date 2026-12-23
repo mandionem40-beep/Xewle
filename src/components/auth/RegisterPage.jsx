@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { EmailField, newPasswordError, PASSWORD_MIN, PasswordField } from "@/components/auth/fields";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, GoogleChoice, SubmitButton } from "@/components/auth/parts";
 import { authMessage } from "@/lib/auth-messages";
 import { authUrl, safeReturnTo } from "@/lib/authReturnTo";
 import { supabase } from "@/lib/supabase";
@@ -67,8 +67,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout icon={UserPlus} title="Créer mon compte" subtitle="Gratuit, et prêt en une minute">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
+      <GoogleChoice returnTo={returnTo} onError={setError} />
       <AuthError>{error}</AuthError>
       <form onSubmit={register} className="space-y-4">
         <EmailField id="register-email" value={email} onChange={setEmail} />

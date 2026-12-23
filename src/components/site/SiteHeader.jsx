@@ -10,6 +10,7 @@ const NAV = [
   { to: "/", hash: "exemples", label: "Exemples" },
   { to: "/tarifs", label: "Tarifs" },
   { to: "/", hash: "etapes", label: "Comment ça marche" },
+  { to: "/", hash: "faq", label: "Questions" },
 ];
 
 export default function SiteHeader() {

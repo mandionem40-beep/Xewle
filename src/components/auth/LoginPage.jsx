@@ -2,7 +2,7 @@ import { LogIn } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { EmailField, PasswordField } from "@/components/auth/fields";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, GoogleChoice, SubmitButton } from "@/components/auth/parts";
 import { useAuth } from "@/lib/AuthContext";
 import { authMessage } from "@/lib/auth-messages";
 import { safeReturnTo } from "@/lib/authReturnTo";
@@ -41,8 +41,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout icon={LogIn} title="Bienvenue" subtitle="Connectez-vous à votre espace">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
+      <GoogleChoice returnTo={returnTo} onError={setError} />
       <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-4">
         <EmailField id="login-email" value={email} onChange={setEmail} />
