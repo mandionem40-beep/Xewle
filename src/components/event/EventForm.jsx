@@ -569,12 +569,12 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
               className={inputClass}
             />
             <p className="text-[12px] text-plum/60">
-              Ces personnes pourront scanner les billets avec leur propre compte Xewlé.
+              Ces personnes pourront scanner les billets avec leur propre compte Xéwlé.
             </p>
           </Field>
 
           <p className="rounded-xl bg-gold/10 px-3 py-2.5 text-[11px] leading-relaxed text-plum/60">
-            Le prix affiché est le prix payé par l'acheteur : la commission Xewlé est retenue sur
+            Le prix affiché est le prix payé par l'acheteur : la commission Xéwlé est retenue sur
             vos recettes. Chaque acheteur reçoit un ticket nominatif avec un QR code unique, vérifié
             une seule fois à l'entrée.
           </p>

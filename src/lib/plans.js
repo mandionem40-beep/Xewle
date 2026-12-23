@@ -1,4 +1,4 @@
-// Modèle économique de Xewlé : formules, prix et taux de commission.
+// Modèle économique de Xéwlé : formules, prix et taux de commission.
 // L'acheteur paie toujours le prix affiché ; la commission est déduite
 // des recettes de l'organisateur au moment du retrait.
 
@@ -9,7 +9,7 @@ export const PLANS = [
     id: "decouverte",
     label: "Découverte",
     priceSuffix: "gratuit, pour toujours",
-    description: "Publiez votre premier événement et découvrez Xewlé sans rien payer.",
+    description: "Publiez votre premier événement et découvrez Xéwlé sans rien payer.",
     features: [
       "1 événement actif",
       "RSVP et livre d'or illimités",
@@ -26,7 +26,7 @@ export const PLANS = [
     description: "Le premium pour un seul événement, sans abonnement à résilier.",
     features: [
       "Premium sur cet événement",
-      "Page sans la mention Xewlé",
+      "Page sans la mention Xéwlé",
       "Thèmes premium",
       "Galerie photo illimitée",
       "Rappels WhatsApp / SMS inclus",
@@ -43,7 +43,7 @@ export const PLANS = [
       "Commission minimale",
       "Statistiques avancées",
       "Support prioritaire",
-      "Pages sans mention Xewlé",
+      "Pages sans mention Xéwlé",
     ],
   },
 ];

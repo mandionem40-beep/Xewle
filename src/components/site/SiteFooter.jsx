@@ -7,7 +7,7 @@ export default function SiteFooter() {
         <div>
           <div className="flex items-center gap-2.5">
             <Logo className="size-14" />
-            <span className="font-display text-3xl font-semibold">Xewlé</span>
+            <span className="font-display text-3xl font-semibold">Xéwlé</span>
           </div>
           <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-ivory/60">
             Hier, le griot battait le tam-tam pour annoncer la nouvelle. Aujourd'hui, un lien suffit.
@@ -32,7 +32,7 @@ export default function SiteFooter() {
       </div>
       <div className="border-t border-ivory/10">
         <p className="mx-auto max-w-6xl px-5 py-5 text-[11px] uppercase tracking-[0.2em] text-ivory/50">
-          © 2026 Xewlé · Fait avec soin pour vos plus beaux jours
+          © 2026 Xéwlé · Fait avec soin pour vos plus beaux jours
         </p>
       </div>
     </footer>

@@ -31,7 +31,7 @@ export const Route = createFileRoute("/e/$slug")({
   },
   head: ({ loaderData }) => {
     const event = loaderData?.event;
-    if (!event) return { meta: [{ title: "Invitation · Xewlé" }] };
+    if (!event) return { meta: [{ title: "Invitation · Xéwlé" }] };
     const title = `${event.names} · ${formatEventDate(event.event_date, { withTime: false })}`;
     const description =
       event.tagline ||

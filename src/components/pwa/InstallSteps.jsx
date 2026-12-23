@@ -23,7 +23,7 @@ export default function InstallSteps({ open, onOpenChange, mode }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[22rem] rounded-3xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-plum">Installer Xewlé</DialogTitle>
+          <DialogTitle className="font-display text-2xl text-plum">Installer Xéwlé</DialogTitle>
           <DialogDescription>Deux gestes, et l'app s'ouvre depuis votre écran d'accueil.</DialogDescription>
         </DialogHeader>
         <ol className="space-y-3">

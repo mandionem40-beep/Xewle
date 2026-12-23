@@ -25,7 +25,7 @@ export default function SiteHeader() {
           <div className="flex items-center justify-between gap-2">
             <Link to="/" className="flex min-w-0 items-center gap-2" onClick={close}>
               <Logo title="" className="size-9 shrink-0 min-[360px]:size-10" />
-              <span className="truncate font-display text-xl font-semibold min-[360px]:text-2xl tracking-tight text-plum">Xewlé</span>
+              <span className="truncate font-display text-xl font-semibold min-[360px]:text-2xl tracking-tight text-plum">Xéwlé</span>
             </Link>
 
             <nav className="hidden items-center gap-7 text-[13px] text-plum/70 lg:flex">

@@ -1,4 +1,4 @@
-# Xewlé
+# Xéwlé
 
 Faire-part, billetterie et appels à soutien : un seul lien par événement.
 

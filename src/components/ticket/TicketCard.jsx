@@ -10,7 +10,7 @@ export default function TicketCard({ ticket, event, innerRef }) {
       className="relative overflow-hidden rounded-[26px] border border-plum/15 bg-white shadow-[0_30px_60px_-35px_rgba(91,26,58,0.45)]"
     >
       <div className="plum-gradient px-6 py-5 text-center">
-        <p className="text-[9px] uppercase tracking-[0.42em] text-gold">Xewlé · Billet</p>
+        <p className="text-[9px] uppercase tracking-[0.42em] text-gold">Xéwlé · Billet</p>
         <h2 className="mt-2 font-display text-2xl leading-tight text-ivory">{event.names}</h2>
         <p className="mt-1.5 text-[10px] uppercase tracking-[0.18em] text-ivory/65">
           {formatEventDate(event.event_date)}

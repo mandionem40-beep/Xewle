@@ -14,7 +14,7 @@ export default function DashboardShell({ children }) {
         <div className="glass mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full p-1.5 pl-3">
           <Link to="/" className="flex min-w-0 items-center gap-2">
             <Logo title="" className="size-10 shrink-0" />
-            <span className="truncate font-display text-2xl font-semibold text-plum">Xewlé</span>
+            <span className="truncate font-display text-2xl font-semibold text-plum">Xéwlé</span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5">

@@ -2,8 +2,8 @@ import { Plus } from "lucide-react";
 
 const QUESTIONS = [
   {
-    q: "Combien coûte Xewlé ?",
-    a: "Créer une page est gratuit. Xewlé prélève seulement une commission sur ce que vous encaissez, déduite chez l'organisateur. Le détail est sur la page Tarifs.",
+    q: "Combien coûte Xéwlé ?",
+    a: "Créer une page est gratuit. Xéwlé prélève seulement une commission sur ce que vous encaissez, déduite chez l'organisateur. Le détail est sur la page Tarifs.",
   },
   {
     q: "L'acheteur paie-t-il des frais en plus ?",
@@ -19,7 +19,7 @@ const QUESTIONS = [
   },
   {
     q: "Comment contrôler les billets à l'entrée ?",
-    a: "Ouvrez « Scanner » sur votre téléphone et visez le QR code. Xewlé répond tout de suite : valide, déjà utilisé ou expiré.",
+    a: "Ouvrez « Scanner » sur votre téléphone et visez le QR code. Xéwlé répond tout de suite : valide, déjà utilisé ou expiré.",
   },
   {
     q: "Puis-je modifier ma page après l'avoir partagée ?",

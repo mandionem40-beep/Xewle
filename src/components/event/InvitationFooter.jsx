@@ -7,7 +7,7 @@ export default function InvitationFooter() {
   return (
     <footer className="plum-gradient grain px-6 pb-32 pt-14 text-center md:pb-14">
       <Logo className="mx-auto size-16" />
-      <p className="mt-4 font-display text-2xl text-ivory">Xewlé</p>
+      <p className="mt-4 font-display text-2xl text-ivory">Xéwlé</p>
       <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-ivory/40">
         {t("footer.tagline")}
       </p>

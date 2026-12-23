@@ -796,7 +796,7 @@ export const setGiftStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const gift = await ownedRecord(context, "Gift", data.id);
-    if (gift.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xewlé", 409);
+    if (gift.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xéwlé", 409);
     await service(context).entities.Gift.update(data.id, { status: data.status });
     return { ok: true };
   });
@@ -1004,7 +1004,7 @@ export const settleTicket = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().min(1).max(120), action: z.enum(["confirmer", "annuler"]) }))
   .handler(async ({ data, context }) => {
     const ticket = await ownedRecord(context, "Ticket", data.id);
-    if (ticket.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xewlé", 409);
+    if (ticket.collected_by === "plateforme") throw refuse("Ce paiement est géré par Xéwlé", 409);
     const done = await moveTicket(service(context), ticket.id, "en_attente", {
       status: data.action === "confirmer" ? "valide" : "annule",
     });

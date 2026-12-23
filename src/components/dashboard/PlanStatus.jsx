@@ -29,7 +29,7 @@ export default function PlanStatus({ plan }) {
               ? `Envoyez ${formatAmount(waiting.price)} au ${pricing.payment_number} par Wave ou Orange Money, avec la référence `
               : `Montant : ${formatAmount(waiting.price)}. Référence de votre demande : `}
             <span className="whitespace-nowrap font-medium text-plum">{waiting.reference}</span>. La formule
-            s'active dès que Xewlé a reçu le paiement.
+            s'active dès que Xéwlé a reçu le paiement.
           </p>
         ) : null}
       </div>

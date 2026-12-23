@@ -12,7 +12,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Xewlé — Faire-part & billetterie d'événements" },
+      { title: "Xéwlé — Faire-part & billetterie d'événements" },
       {
         name: "description",
         content:
@@ -21,7 +21,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#4A1530" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Xewlé" },
+      { name: "apple-mobile-web-app-title", content: "Xéwlé" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [

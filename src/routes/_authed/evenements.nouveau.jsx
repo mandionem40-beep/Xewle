@@ -6,7 +6,7 @@ import { createEvent } from "@/lib/server-fns";
 import EventForm from "@/components/event/EventForm";
 
 export const Route = createFileRoute("/_authed/evenements/nouveau")({
-  head: () => ({ meta: [{ title: "Nouvel événement · Xewlé" }] }),
+  head: () => ({ meta: [{ title: "Nouvel événement · Xéwlé" }] }),
   component: NewEventPage,
 });
 

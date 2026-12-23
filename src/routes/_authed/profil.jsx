@@ -4,7 +4,7 @@ import InstallButton from "@/components/pwa/InstallButton";
 import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_authed/profil")({
-  head: () => ({ meta: [{ title: "Mon profil · Xewlé" }] }),
+  head: () => ({ meta: [{ title: "Mon profil · Xéwlé" }] }),
   component: ProfilePage,
 });
 

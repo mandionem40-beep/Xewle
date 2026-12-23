@@ -9,7 +9,7 @@ import PlanRequests from "@/components/admin/PlanRequests";
 import ProviderCard from "@/components/admin/ProviderCard";
 
 export const Route = createFileRoute("/_authed/admin")({
-  head: () => ({ meta: [{ title: "Super administrateur · Xewlé" }] }),
+  head: () => ({ meta: [{ title: "Super administrateur · Xéwlé" }] }),
   loader: () => getAdminData(),
   component: AdminPage,
 });
@@ -25,7 +25,7 @@ function AdminPage() {
         </span>
         <h1 className="mt-5 font-display text-2xl text-plum">Espace réservé</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-plum/55">
-          Cette page est réservée au propriétaire de la plateforme Xewlé.
+          Cette page est réservée au propriétaire de la plateforme Xéwlé.
         </p>
         <Link
           to="/dashboard"
@@ -52,7 +52,7 @@ function AdminPage() {
               Pilotage de la plateforme
             </h1>
             <p className="mt-2 max-w-md text-[12px] leading-relaxed text-ivory/55">
-              Moyens de paiement, clés d'API et santé de Xewlé. Les clés secrètes sont masquées et ne
+              Moyens de paiement, clés d'API et santé de Xéwlé. Les clés secrètes sont masquées et ne
               quittent jamais le serveur en clair.
             </p>
           </div>

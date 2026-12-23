@@ -6,10 +6,10 @@ import { activePlan, loadPricing, planRates } from "@/lib/plans";
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
 const round = (value) => Math.round(Number(value) || 0);
 
-// Solde net de l'organisateur : uniquement l'argent réellement encaissé par Xewlé.
+// Solde net de l'organisateur : uniquement l'argent réellement encaissé par Xéwlé.
 // Ce qui arrive directement sur le numéro Wave ou Orange Money de l'organisateur est déjà chez lui.
 // Recettes brutes (cadeaux reçus + ventes de tickets)
-// moins la commission Xewlé de la formule de chaque événement, moins les retraits.
+// moins la commission Xéwlé de la formule de chaque événement, moins les retraits.
 // L'acheteur et le donateur paient toujours le montant affiché, sans frais ajoutés.
 async function computeFinances(b, userId, pricing) {
   const events = asArray(await b.entities.Event.filter({ created_by_id: userId }, { limit: 200 }));

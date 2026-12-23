@@ -15,7 +15,7 @@ export default function Examples() {
           avant même de la créer
         </h2>
         <p className="mt-4 text-[13px] leading-relaxed text-plum/55">
-          Choisissez une occasion : chaque exemple est une vraie page Xewlé, prête à être visitée.
+          Choisissez une occasion : chaque exemple est une vraie page Xéwlé, prête à être visitée.
         </p>
       </div>
 

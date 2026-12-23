@@ -141,7 +141,7 @@ export default function EventPalettePicker({ palette, onChange, eventType, cover
 
       <p className="mt-2 flex items-center gap-1.5 text-[10px] text-plum/35">
         <Sparkles className="size-3 text-gold" />
-        Base prune &amp; or Xewlé conservée dans tous les cas.
+        Base prune &amp; or Xéwlé conservée dans tous les cas.
       </p>
     </div>
   );

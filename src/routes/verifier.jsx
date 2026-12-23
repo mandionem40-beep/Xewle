@@ -7,7 +7,7 @@ import VerifyPanel from "@/components/verify/VerifyPanel";
 export const Route = createFileRoute("/verifier")({
   head: () => ({
     meta: [
-      { title: "Vérifier un ticket · Xewlé" },
+      { title: "Vérifier un ticket · Xéwlé" },
       {
         name: "description",
         content: "Contrôle d'entrée : scannez ou saisissez le code d'un billet pour le valider.",
@@ -26,7 +26,7 @@ function VerifyPage() {
           <Link to="/" className="font-display text-lg tracking-[0.06em] text-ivory">
             <span className="inline-flex items-center gap-2">
               <Logo title="" className="size-9" />
-              <span className="font-display text-xl font-semibold tracking-normal text-ivory">Xewlé</span>
+              <span className="font-display text-xl font-semibold tracking-normal text-ivory">Xéwlé</span>
             </span>
           </Link>
           <span className="eyebrow text-gold-soft">Contrôle d'entrée</span>

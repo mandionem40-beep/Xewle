@@ -28,7 +28,7 @@ export default function BalanceCard({ finances }) {
             <CountUp value={net} format={formatAmount} />
           </p>
           <p className="mt-2 text-[12px] text-ivory/55">
-            Recettes brutes {formatAmount(gross)} · commission Xewlé {formatAmount(commission)}
+            Recettes brutes {formatAmount(gross)} · commission Xéwlé {formatAmount(commission)}
           </p>
         </div>
         <span className="grid size-11 shrink-0 place-items-center rounded-full border border-gold/40 text-gold">
@@ -73,7 +73,7 @@ export default function BalanceCard({ finances }) {
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-ivory/65">
-        Seul l'argent encaissé par Xewlé figure ici. Les paiements envoyés sur votre numéro Wave ou Orange
+        Seul l'argent encaissé par Xéwlé figure ici. Les paiements envoyés sur votre numéro Wave ou Orange
         Money sont déjà chez vous.
       </p>
 

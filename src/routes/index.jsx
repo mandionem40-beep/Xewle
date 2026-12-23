@@ -12,7 +12,7 @@ import CtaBand from "@/components/landing/CtaBand";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Xewlé — Faire-part & billetterie d'événements" },
+      { title: "Xéwlé — Faire-part & billetterie d'événements" },
       {
         name: "description",
         content:

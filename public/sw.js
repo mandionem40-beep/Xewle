@@ -1,6 +1,6 @@
 // Ne garde que les fichiers statiques versionnés et la page hors connexion.
 // Les pages, les comptes et les données passent toujours par le réseau.
-const CACHE = "xewle-static-v4";
+const CACHE = "xewle-static-v5";
 const ICON = "/icons/icon-192.png";
 const OFFLINE = "/offline.html";
 

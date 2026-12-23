@@ -18,7 +18,7 @@ export const Route = createFileRoute("/ticket/$code")({
   head: ({ loaderData }) => ({
     meta: [
       {
-        title: loaderData ? `Billet · ${loaderData.event.names}` : "Billet · Xewlé",
+        title: loaderData ? `Billet · ${loaderData.event.names}` : "Billet · Xéwlé",
       },
       {
         name: "description",
@@ -43,7 +43,7 @@ function TicketPage() {
           <Link to="/" className="font-display text-lg tracking-[0.16em] text-plum">
             <span className="inline-flex items-center gap-2">
               <Logo title="" className="size-11" />
-              <span className="font-display text-2xl font-semibold tracking-normal text-plum">Xewlé</span>
+              <span className="font-display text-2xl font-semibold tracking-normal text-plum">Xéwlé</span>
             </span>
           </Link>
         </div>

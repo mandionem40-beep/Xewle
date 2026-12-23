@@ -23,7 +23,7 @@ export default function InstallBanner() {
     <aside className="surface-card mb-6 flex items-center gap-3 rounded-3xl p-3">
       <Logo className="size-11 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-plum">Xewlé sur votre écran d'accueil</p>
+        <p className="text-[13px] font-medium text-plum">Xéwlé sur votre écran d'accueil</p>
         <p className="truncate text-[11px] text-plum/60">Plein écran, scanner à portée de main</p>
       </div>
       <InstallButton

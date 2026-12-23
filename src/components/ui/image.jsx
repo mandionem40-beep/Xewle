@@ -2,7 +2,7 @@ import { useState } from "react";
 
 const FALLBACK = "/icons/mark.svg";
 
-// Image avec repli : une photo cassée laisse place à l'emblème Xewlé.
+// Image avec repli : une photo cassée laisse place à l'emblème Xéwlé.
 export function Image({ src, className, onError, ...props }) {
   const [broken, setBroken] = useState(null);
   const failed = !src || broken === src;

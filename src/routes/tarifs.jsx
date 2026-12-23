@@ -11,11 +11,11 @@ export const Route = createFileRoute("/tarifs")({
   loader: () => getPricing(),
   head: () => ({
     meta: [
-      { title: "Tarifs · Xewlé" },
+      { title: "Tarifs · Xéwlé" },
       {
         name: "description",
         content:
-          "L'acheteur paie uniquement le prix du ticket. La commission Xewlé est déduite des recettes de l'organisateur : 6 % en Découverte, 4 % avec le Pack Événement, 3 % en Pro.",
+          "L'acheteur paie uniquement le prix du ticket. La commission Xéwlé est déduite des recettes de l'organisateur : 6 % en Découverte, 4 % avec le Pack Événement, 3 % en Pro.",
       },
     ],
   }),
@@ -39,7 +39,7 @@ function PricingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-[14px] leading-relaxed text-plum/60">
             L'acheteur paie uniquement le prix du ticket : aucun frais de service ne lui est ajouté.
-            La commission Xewlé est déduite de vos recettes au moment du retrait.
+            La commission Xéwlé est déduite de vos recettes au moment du retrait.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ function PricingPage() {
                       featured ? "text-ivory/45" : "text-plum/45"
                     }`}
                   >
-                    Commission Xewlé
+                    Commission Xéwlé
                   </p>
                   <p
                     className={`mt-1 text-[12px] ${
@@ -163,7 +163,7 @@ function PricingPage() {
               <span className="shrink-0 font-medium text-plum">{formatAmount(gross)}</span>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <span>Commission Xewlé {example.tickets} %</span>
+              <span>Commission Xéwlé {example.tickets} %</span>
               <span className="shrink-0 text-plum/60">− {formatAmount(fee)}</span>
             </div>
             <div className="flex items-baseline justify-between gap-4 border-t border-plum/10 pt-2">

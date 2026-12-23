@@ -10,7 +10,7 @@ import BalanceCard from "@/components/dashboard/BalanceCard";
 import PresencePanel from "@/components/dashboard/PresencePanel";
 
 export const Route = createFileRoute("/_authed/dashboard")({
-  head: () => ({ meta: [{ title: "Mes événements · Xewlé" }] }),
+  head: () => ({ meta: [{ title: "Mes événements · Xéwlé" }] }),
   loader: async () => {
     const [eventsData, finances] = await Promise.all([listMyEvents(), getMyFinances()]);
     return { ...eventsData, finances };

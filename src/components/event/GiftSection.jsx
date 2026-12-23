@@ -27,7 +27,7 @@ export default function GiftSection({ event, total, supporters }) {
             {event.kind === "soutien" ? (
             <p className="mx-auto mt-4 max-w-sm text-[12px] leading-relaxed text-plum/65">
               {supporters ? `${supporters} don${supporters > 1 ? "s" : ""} confirmé${supporters > 1 ? "s" : ""}. ` : ""}
-              Xewlé ne vérifie pas les collectes : donnez à des personnes ou associations que vous connaissez.
+              Xéwlé ne vérifie pas les collectes : donnez à des personnes ou associations que vous connaissez.
             </p>
           ) : null}
           <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-plum/35">
