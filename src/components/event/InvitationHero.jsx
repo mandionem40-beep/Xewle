@@ -18,7 +18,7 @@ export default function InvitationHero({ event }) {
           src={sizedPhoto(event.cover_image, 1400)}
           alt=""
           fetchPriority="high"
-          className="hero-photo absolute inset-0 -z-10 h-full w-full object-cover"
+          className="hero-photo absolute inset-0 -z-10 h-full w-full object-cover object-[50%_18%]"
         />
       ) : (
         <div className="plum-gradient grain absolute inset-0 -z-10" />
@@ -32,7 +32,7 @@ export default function InvitationHero({ event }) {
       </div>
 
       <div className="animate-fade-up w-full max-w-xl">
-        <p className="flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.26em] text-gold-soft">
+        <p className="flex items-center justify-center gap-3 text-[11px] uppercase tracking-[0.26em] text-gold-soft [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]">
           <span className="h-px w-7 bg-gold/70" />
           {event.kind === "billetterie" ? "Billets en vente" : t("hero.invited")}
           <span className="h-px w-7 bg-gold/70" />
