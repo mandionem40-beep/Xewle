@@ -1,17 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { Crown } from "lucide-react";
+import PayButton from "@/components/ui/PayButton";
+import { payPlan } from "@/lib/checkout-fns";
 import { formatAmount } from "@/lib/event-utils";
 import { planLabel } from "@/lib/plans";
-import { getPricing } from "@/lib/pricing-fns";
 
 export default function PlanStatus({ plan }) {
   const waiting = plan?.waiting;
-  const { data: pricing } = useQuery({
-    queryKey: ["pricing"],
-    queryFn: () => getPricing(),
-    enabled: Boolean(waiting),
-    staleTime: 300000,
-  });
   if (!plan || (!waiting && plan.active === "decouverte")) return null;
 
   return (
@@ -24,18 +18,12 @@ export default function PlanStatus({ plan }) {
           {waiting ? `${planLabel(waiting.plan)} : en attente de paiement` : `${planLabel(plan.active)} active`}
         </p>
         {waiting ? (
-          <p>
-            {pricing?.payment_number || pricing?.orange_number
-              ? `Envoyez ${formatAmount(waiting.price)} ${[
-                  pricing.payment_number && `par Wave au ${pricing.payment_number}`,
-                  pricing.orange_number && `par Orange Money au ${pricing.orange_number}`,
-                ]
-                  .filter(Boolean)
-                  .join(" ou ")}, avec la référence `
-              : `Montant : ${formatAmount(waiting.price)}. Référence de votre demande : `}
-            <span className="whitespace-nowrap font-medium text-plum">{waiting.reference}</span>. La formule
-            s'active dès que Xéwlé a reçu le paiement.
-          </p>
+          <>
+            <p>La formule s'active dès que le paiement est reçu.</p>
+            <PayButton action={() => payPlan({ data: { id: waiting.id } })} className="mt-3">
+              Payer {formatAmount(waiting.price)}
+            </PayButton>
+          </>
         ) : null}
       </div>
     </div>

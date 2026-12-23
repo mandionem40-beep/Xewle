@@ -184,8 +184,8 @@ function PricingPage() {
 
         <p className="mx-auto mt-8 max-w-xl text-center text-[11px] leading-relaxed text-plum/45">
           Aucun abonnement obligatoire : un événement se prépare souvent une seule fois. La formule
-          se choisit événement par événement, et les commissions sont déduites de chaque paiement encaissé
-          sur Wave ou Orange Money.
+          se choisit événement par événement, et les commissions sont déduites de chaque paiement
+          reçu en ligne.
         </p>
       </main>
       <SiteFooter />

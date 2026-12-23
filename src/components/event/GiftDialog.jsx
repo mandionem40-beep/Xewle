@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitGift } from "@/lib/server-fns";
+import { goToPayment } from "@/lib/go-to-payment";
 import { formatAmount } from "@/lib/event-utils";
 import { useInvitation } from "@/components/event/InvitationLangProvider";
 
@@ -27,26 +28,24 @@ export default function GiftDialog({ event }) {
   const [amount, setAmount] = useState(isSupport ? 5000 : 10000);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [method, setMethod] = useState(event.mobile_methods?.[0] ?? "especes");
+  const [method, setMethod] = useState(event.online_payment ? "en_ligne" : "especes");
   const [reference, setReference] = useState("");
-  const [payoutNumber, setPayoutNumber] = useState("");
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
 
   const methods = [
-    { value: "wave", label: t("gift.wave") },
-    { value: "orange_money", label: t("gift.orange") },
+    { value: "en_ligne", label: t("gift.online") },
     { value: "especes", label: t("gift.cash") },
-  ].filter((item) => item.value === "especes" || event.mobile_methods?.includes(item.value));
-
-  const methodLabel = methods.find((item) => item.value === method)?.label ?? "";
-  const isMobileMoney = method === "wave" || method === "orange_money";
+  ].filter((item) => item.value === "especes" || event.online_payment);
 
   const mutation = useMutation({
     mutationFn: (payload) => submitGift({ data: payload }),
     onSuccess: (result) => {
+      if (result?.url) {
+        goToPayment(result.url);
+        return;
+      }
       setReference(result?.reference ?? "");
-      setPayoutNumber(result?.number ?? "");
       setDemo(result?.demo === true);
       setDone(true);
     },
@@ -119,14 +118,6 @@ export default function GiftDialog({ event }) {
             <div className="mt-4 rounded-2xl border border-plum/10 bg-ivory/60 p-4 text-left">
               {demo ? (
                 <p className="text-[13px] leading-relaxed text-plum/75">{t("gift.demo")}</p>
-              ) : isMobileMoney ? (
-                <p className="text-[13px] leading-relaxed text-plum/75">
-                  {t("gift.instructions", {
-                    amount: formatAmount(amount),
-                    number: payoutNumber,
-                    method: methodLabel,
-                  })}
-                </p>
               ) : (
                 <p className="text-[12px] leading-relaxed text-plum/70">{t("gift.cashNote")}</p>
               )}
@@ -138,8 +129,6 @@ export default function GiftDialog({ event }) {
                 </p>
               ) : null}
             </div>
-
-            {isMobileMoney && !demo ? <p className="mt-3 text-[12px] leading-relaxed text-plum/60">{t("gift.pending")}</p> : null}
 
             <button
               type="button"
@@ -236,10 +225,10 @@ export default function GiftDialog({ event }) {
 
             <button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || Boolean(mutation.data?.url)}
               className="flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-ivory btn-plum disabled:opacity-60"
             >
-              {mutation.isPending ? (
+              {mutation.isPending || mutation.data?.url ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
                 t("gift.submit")

@@ -13,6 +13,7 @@ const TABLES = {
   Pledge: "pledges",
   Withdrawal: "withdrawals",
   PlanActivation: "plan_activations",
+  Checkout: "checkouts",
   PaymentProvider: "payment_providers",
   PlatformSetting: "platform_settings",
   User: "profiles",

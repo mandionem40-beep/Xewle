@@ -5,6 +5,7 @@ import { setGiftStatus } from "@/lib/server-fns";
 import { formatAmount, formatShortDate } from "@/lib/event-utils";
 
 const METHOD_LABELS = {
+  en_ligne: "En ligne",
   wave: "Wave",
   orange_money: "Orange Money",
   especes: "Espèces",
@@ -50,7 +51,7 @@ export default function GiftList({ gifts, support = false }) {
                   ) : gift.status === "annule" ? (
                     <span className="mt-1 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700">Non reçu</span>
                   ) : gift.collected_by === "plateforme" ? (
-                    <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">En vérification</span>
+                    <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">Paiement non terminé</span>
                   ) : (
                     <button
                       type="button"
@@ -76,7 +77,7 @@ export default function GiftList({ gifts, support = false }) {
       )}
 
       <p className="mt-4 rounded-xl bg-gold/10 px-3 py-2 text-[10px] leading-relaxed text-plum/50">
-        Xéwlé vérifie les paiements Wave et Orange Money, puis les ajoute à votre solde. Pour des espèces, appuyez sur « Marquer reçu ».
+        Les paiements en ligne s'ajoutent tout seuls à votre solde. Pour des espèces, appuyez sur « Marquer reçu ».
       </p>
     </div>
   );

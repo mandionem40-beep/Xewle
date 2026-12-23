@@ -82,7 +82,9 @@ export default function TicketSection({ event }) {
         <p className="mt-6 text-center text-[11px] leading-relaxed text-plum/45">
           {closed
             ? "La billetterie est fermée : l'événement est passé."
-            : "Paiement par Wave ou Orange Money · prix final sans frais ajouté · billet délivré dès le paiement confirmé."}
+            : event.online_payment
+              ? "Paiement par Wave, Orange Money ou carte · prix final sans frais ajouté · billet délivré dès le paiement reçu."
+              : "Paiement en espèces à l'entrée · prix final sans frais ajouté."}
         </p>
       </div>
 

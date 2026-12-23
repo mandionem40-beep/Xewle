@@ -6,7 +6,7 @@ import { formatAmount } from "@/lib/event-utils";
 import { settleTicket } from "@/lib/server-fns";
 import { waLink } from "@/lib/whatsapp";
 
-const METHOD_LABELS = { wave: "Wave", orange_money: "Orange Money", especes: "Espèces", autre: "Autre" };
+const METHOD_LABELS = { en_ligne: "En ligne", wave: "Wave", orange_money: "Orange Money", especes: "Espèces", autre: "Autre" };
 
 const STATUS = {
   en_attente: { label: "À confirmer", className: "bg-amber-500/15 text-amber-800" },
@@ -50,7 +50,7 @@ export default function TicketList({ tickets }) {
 
       {waiting ? (
         <p className="mt-3 rounded-2xl bg-gold/15 px-4 py-3 text-[12px] leading-relaxed text-plum/80">
-          Xéwlé vérifie les paiements Wave et Orange Money : le billet devient valable tout seul. Confirmez
+          Un billet payé en ligne devient valable tout seul. Confirmez
           seulement les espèces que vous avez reçues.
         </p>
       ) : null}
@@ -62,7 +62,7 @@ export default function TicketList({ tickets }) {
           {sorted.map((ticket) => {
             const status =
               ticket.status === "en_attente" && ticket.collected_by === "plateforme"
-                ? { label: "En vérification", className: STATUS.en_attente.className }
+                ? { label: "Paiement non terminé", className: STATUS.en_attente.className }
                 : (STATUS[ticket.status] ?? STATUS.en_attente);
             return (
               <li key={ticket.id} className="py-3.5">

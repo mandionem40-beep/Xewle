@@ -1,34 +1,31 @@
-// Catalogue des fournisseurs de paiement configurables par le propriétaire de la plateforme.
+// Agrégateurs branchés : un seul est actif à la fois et reçoit tous les paiements en ligne.
 export const PAYMENT_PROVIDERS = [
   {
-    id: "wave",
-    label: "Wave",
-    text: "Portefeuille mobile le plus utilisé au Sénégal. Encaissement cadeaux et tickets.",
-  },
-  {
-    id: "orange_money",
-    label: "Orange Money",
-    text: "Paiement mobile Orange, très répandu en Afrique de l'Ouest.",
+    id: "paydunya",
+    label: "PayDunya",
+    text: "Wave, Orange Money, Free Money et cartes. Chaque paiement est revérifié auprès de PayDunya.",
+    keysHint: "PayDunya > Intégrez notre API > votre application",
+    fields: [
+      { name: "master_key", label: "Clé principale (Master Key)" },
+      { name: "secret_key", label: "Clé privée (Private Key)" },
+      { name: "api_token", label: "Token" },
+    ],
   },
   {
     id: "paytech",
     label: "PayTech",
-    text: "Agrégateur sénégalais : cartes bancaires et portefeuilles mobiles.",
-  },
-  {
-    id: "paydunya",
-    label: "PayDunya",
-    text: "Agrégateur multi-pays (Wave, Orange Money, Free Money, cartes).",
-  },
-  {
-    id: "saspay",
-    label: "SasPay",
-    text: "Passerelle de paiement pour les entreprises et associations locales.",
+    text: "Wave, Orange Money et cartes. Attention : même en test, PayTech débite un petit montant réel.",
+    keysHint: "PayTech > Paramètres > API",
+    fields: [
+      { name: "master_key", label: "API_KEY" },
+      { name: "secret_key", label: "API_SECRET" },
+    ],
   },
 ];
 
+const METHOD_LABELS = { wave: "Wave", orange_money: "Orange Money" };
 export const providerLabel = (value) =>
-  PAYMENT_PROVIDERS.find((provider) => provider.id === value)?.label ?? value;
+  PAYMENT_PROVIDERS.find((provider) => provider.id === value)?.label ?? METHOD_LABELS[value] ?? value;
 
 export const WITHDRAWAL_METHODS = [
   { value: "wave", label: "Wave" },

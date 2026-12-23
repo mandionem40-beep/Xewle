@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { planValues } from "@/lib/checkout.server";
+import { forget } from "@/lib/memo";
+import { PAYMENT_PROVIDERS } from "@/lib/payment-providers";
 import { loadPricing } from "@/lib/plans";
 
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
-const PROVIDERS = ["wave", "orange_money", "paytech", "paydunya", "saspay"];
 
 const maskSecret = (value) => {
   const raw = String(value || "");
@@ -12,16 +14,13 @@ const maskSecret = (value) => {
   return `••••••••${raw.slice(-4)}`;
 };
 
+const KEYS = ["master_key", "secret_key", "api_token"];
+
 const publicProvider = (record) => ({
   provider: record.provider,
   enabled: record.enabled === true,
   mode: record.mode === "live" ? "live" : "test",
-  public_key: record.public_key || "",
-  secret_key_masked: maskSecret(record.secret_key),
-  merchant_id: record.merchant_id || "",
-  api_url: record.api_url || "",
-  note: record.note || "",
-  updated_date: record.updated_date || "",
+  keys: Object.fromEntries(KEYS.map((name) => [name, maskSecret(record[name])])),
 });
 
 export const getAdminData = createServerFn({ method: "GET" })
@@ -98,32 +97,25 @@ export const decidePlan = createServerFn({ method: "POST" })
     if (request.status !== "en_attente") {
       throw Object.assign(new Error("Demande déjà traitée"), { status: 409 });
     }
-    const now = Date.now();
     await b.entities.PlanActivation.update(
       request.id,
-      data.accept
-        ? {
-            status: "active",
-            activated_at: new Date(now).toISOString(),
-            expires_at: request.plan === "pro" ? new Date(now + 30 * 86400000).toISOString() : "",
-          }
-        : { status: "refusee" },
+      data.accept ? planValues(request.plan) : { status: "refusee" },
     );
     return { ok: true };
   });
+
+const key = z.string().trim().max(400);
 
 export const savePaymentProvider = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
     z.object({
-      provider: z.enum(PROVIDERS),
+      provider: z.enum(PAYMENT_PROVIDERS.map((provider) => provider.id)),
       enabled: z.boolean(),
       mode: z.enum(["test", "live"]),
-      public_key: z.string().max(400),
-      secret_key: z.string().max(400),
-      merchant_id: z.string().max(200),
-      api_url: z.string().max(400),
-      note: z.string().max(400),
+      master_key: key,
+      secret_key: key,
+      api_token: key,
     }),
   )
   .handler(async ({ data, context }) => {
@@ -136,24 +128,21 @@ export const savePaymentProvider = createServerFn({ method: "POST" })
       await b.entities.PaymentProvider.filter({ provider: data.provider }, { limit: 1 }),
     )[0];
 
-    // Une clé laissée vide (ou renvoyée masquée) conserve la valeur déjà enregistrée.
-    const submitted = data.secret_key.trim();
-    const secretKey =
-      !submitted || submitted.includes("•") ? existing?.secret_key || "" : submitted;
-
-    const payload = {
-      provider: data.provider,
-      enabled: data.enabled,
-      mode: data.mode,
-      public_key: data.public_key.trim(),
-      secret_key: secretKey,
-      merchant_id: data.merchant_id.trim(),
-      api_url: data.api_url.trim(),
-      note: data.note.trim(),
-    };
+    // Une clé laissée vide conserve la valeur déjà enregistrée.
+    const payload = { provider: data.provider, enabled: data.enabled, mode: data.mode };
+    for (const name of KEYS) payload[name] = data[name] || existing?.[name] || "";
+    const { fields } = PAYMENT_PROVIDERS.find((provider) => provider.id === data.provider);
+    const missing = fields.filter(({ name }) => !payload[name]).map(({ label }) => label);
+    if (data.enabled && missing.length) {
+      throw Object.assign(new Error(`Il manque : ${missing.join(", ")}`), { status: 400 });
+    }
 
     if (existing) await b.entities.PaymentProvider.update(existing.id, payload);
     else await b.entities.PaymentProvider.create(payload);
-
-    return { ok: true, secret_key_masked: maskSecret(secretKey) };
+    // Un seul agrégateur reçoit l'argent.
+    if (data.enabled) {
+      await b.entities.PaymentProvider.updateMany({ provider: { $ne: data.provider } }, { $set: { enabled: false } });
+    }
+    forget("gateway");
+    return { ok: true };
   });

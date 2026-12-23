@@ -145,6 +145,9 @@ export const isPastDate = (value) => {
 
 export const guestLabel = (count) => `${count} personne${count > 1 ? "s" : ""}`;
 
+// Durée pendant laquelle une place attend son paiement en ligne.
+export const SEAT_HOLD_MS = 2 * 3600 * 1000;
+
 export const ticketQrUrl = (code, size = 320) =>
   `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&ecc=M&color=5B1A3A&bgcolor=FFFFFF&data=${encodeURIComponent(code)}`;
 

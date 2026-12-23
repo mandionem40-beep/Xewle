@@ -2,8 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { computeFinances } from "@/lib/finance";
-import { forget } from "@/lib/memo";
-import { activePlan, loadPricing, planRates } from "@/lib/plans";
 
 // La caisse de Xéwlé : réservée au super administrateur.
 const refuse = (message, status) => Object.assign(new Error(message), { status });
@@ -22,44 +20,27 @@ async function lookup(b, entity, ids) {
 export const getCashDesk = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
-    if (context.user.role !== "admin") return { payments: [], withdrawals: [] };
+    if (context.user.role !== "admin") return { receipts: [], withdrawals: [] };
     const b = cashier(context);
-    const waiting = [{ collected_by: "plateforme", status: "en_attente" }, { sort: "created_date", limit: 50 }];
-    const [gifts, tickets, requests] = await Promise.all([
-      b.entities.Gift.filter(...waiting),
-      b.entities.Ticket.filter(...waiting),
+    const [paid, requests] = await Promise.all([
+      b.entities.Checkout.filter({ status: { $in: ["paye", "doublon"] } }, { sort: "-paid_at", limit: 12 }),
       b.entities.Withdrawal.filter({ status: "en_attente" }, { sort: "created_date", limit: 50 }),
     ]);
-    const payments = [
-      ...asArray(gifts).map((gift) => ({ ...gift, kind: "Gift", payer: gift.sender_name, label: "Cadeau ou don" })),
-      ...asArray(tickets).map((ticket) => ({
-        ...ticket,
-        kind: "Ticket",
-        amount: ticket.price,
-        payer: `${ticket.buyer_first_name} ${ticket.buyer_last_name || ""}`.trim(),
-        label: `Billet ${ticket.ticket_type_name || ""}`.trim(),
-      })),
-    ].sort((first, second) => first.created_date.localeCompare(second.created_date));
-
     const withdrawals = asArray(requests);
-    const [events, hosts, finances] = await Promise.all([
-      lookup(b, "Event", payments.map((item) => item.event_id)),
+    const [hosts, finances] = await Promise.all([
       lookup(b, "User", withdrawals.map((item) => item.host_id)),
       Promise.all(withdrawals.map((item) => computeFinances(b, item.host_id))),
     ]);
 
     return {
-      payments: payments.map(({ id, kind, payer, label, amount, method, reference, phone, created_date, event_id }) => ({
+      receipts: asArray(paid).map(({ id, label, amount, provider, mode, status, paid_at }) => ({
         id,
-        kind,
-        payer,
-        label,
+        label: label || "",
         amount: Number(amount) || 0,
-        method,
-        reference: reference || "",
-        phone: phone || "",
-        created_date,
-        event: events[event_id]?.names || "",
+        provider,
+        test: mode === "test",
+        refund: status === "doublon",
+        paid_at,
       })),
       withdrawals: withdrawals.map(({ id, amount, method, phone, reference, created_date, host_id }, index) => ({
         id,
@@ -75,36 +56,6 @@ export const getCashDesk = createServerFn({ method: "GET" })
         remaining: finances[index].balance,
       })),
     };
-  });
-
-export const decidePayment = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .validator(z.object({ kind: z.enum(["Gift", "Ticket"]), id: z.string().min(1).max(120), accept: z.boolean() }))
-  .handler(async ({ data, context }) => {
-    const b = cashier(context);
-    const isTicket = data.kind === "Ticket";
-    const record = await b.entities[data.kind].get(data.id);
-    if (record.collected_by !== "plateforme") throw refuse("Ce paiement n'est pas encaissé par Xéwlé", 409);
-
-    let values = { status: "annule" };
-    if (data.accept) {
-      const [pricing, activations] = await Promise.all([
-        loadPricing(b),
-        b.entities.PlanActivation.filter({ host_id: record.host_id }, { limit: 100 }),
-      ]);
-      const rates = planRates(pricing, activePlan(asArray(activations), record.event_id));
-      const amount = Number(isTicket ? record.price : record.amount) || 0;
-      values = {
-        status: isTicket ? "valide" : "recu",
-        fee: Math.round((amount * (isTicket ? rates.tickets : rates.gifts)) / 100),
-      };
-    }
-    // Le changement ne passe que si le paiement attend encore : un double appui ne compte jamais deux fois.
-    const result = await b.entities[data.kind].updateMany({ id: record.id, status: "en_attente" }, { $set: values });
-    if (result.updated !== 1) throw refuse("Ce paiement a déjà été traité", 409);
-    const event = await b.entities.Event.get(record.event_id).catch(() => null);
-    if (event) forget(`event:${event.slug}`);
-    return { ok: true };
   });
 
 export const decideWithdrawal = createServerFn({ method: "POST" })

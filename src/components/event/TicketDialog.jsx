@@ -12,11 +12,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { purchaseTicket } from "@/lib/server-fns";
+import { goToPayment } from "@/lib/go-to-payment";
 import { formatAmount, ticketQrUrl } from "@/lib/event-utils";
 
 const METHODS = [
-  { value: "wave", label: "Wave" },
-  { value: "orange_money", label: "Orange Money" },
+  { value: "en_ligne", label: "Wave, Orange Money ou carte" },
   { value: "especes", label: "Espèces à l'entrée" },
 ];
 
@@ -25,7 +25,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
-  const [method, setMethod] = useState(event.mobile_methods?.[0] ?? "especes");
+  const [method, setMethod] = useState(event.online_payment ? "en_ligne" : "especes");
   const [promo, setPromo] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -43,13 +43,16 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
 
   const mutation = useMutation({
     mutationFn: (payload) => purchaseTicket({ data: payload }),
-    onSuccess: (data) => setResult(data),
+    onSuccess: (data) => {
+      if (data.url) goToPayment(data.url);
+      else setResult(data);
+    },
     onError: (issue) =>
       setError(
         /épuisé/.test(issue?.message)
           ? "Ce type de ticket vient d'être épuisé."
-          : /pas encore ouvert/.test(issue?.message)
-            ? "Ce moyen de paiement n'est pas disponible. Choisissez-en un autre."
+          : /paiement en ligne/.test(issue?.message)
+            ? issue.message
             : "La réservation n'a pas pu être enregistrée. Réessayez.",
       ),
   });
@@ -85,8 +88,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
   };
 
   const waiting = result?.ticket.status === "en_attente";
-  const payoutNumber = result?.number;
-  const methods = METHODS.filter((item) => item.value === "especes" || event.mobile_methods?.includes(item.value));
+  const methods = METHODS.filter((item) => item.value === "especes" || event.online_payment);
 
   return (
     <Dialog
@@ -103,7 +105,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
           </DialogTitle>
           <DialogDescription className="text-[12px] leading-relaxed text-plum/55">
             {waiting
-              ? "Il reste à régler : votre QR code apparaît dès que le paiement est vérifié."
+              ? "Il reste à régler : votre QR code apparaît dès que le paiement est reçu."
               : result
               ? "Conservez-le précieusement : il sera scanné à l'entrée."
               : "Un ticket par achat, nominatif et vérifié à l'entrée."}
@@ -144,13 +146,6 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
                 </p>
               ) : !waiting ? (
                 <p className="text-[13px] leading-relaxed text-plum/75">Entrée gratuite : rien à régler.</p>
-              ) : payoutNumber ? (
-                <p className="text-[13px] leading-relaxed text-plum/75">
-                  Envoyez {formatAmount(result.ticket.price)} à Xéwlé, au {payoutNumber}, via{" "}
-                  {method === "wave" ? "Wave" : "Orange Money"} en indiquant la référence{" "}
-                  <span className="font-medium text-plum">{result.ticket.reference}</span>. Votre place est
-                  gardée 24 h.
-                </p>
               ) : (
                 <p className="text-[13px] leading-relaxed text-plum/75">
                   Payez en espèces à l'entrée : présentez le code ci-dessus.
@@ -324,10 +319,18 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
 
             <button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || Boolean(mutation.data?.url)}
               className="flex h-12 w-full items-center justify-center rounded-full bg-plum text-sm font-medium text-ivory btn-plum disabled:opacity-60"
             >
-              {mutation.isPending ? <Loader2 className="size-4 animate-spin" /> : total > 0 ? "Réserver ma place" : "Obtenir mon billet"}
+              {mutation.isPending || mutation.data?.url ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : total <= 0 ? (
+                "Obtenir mon billet"
+              ) : method === "en_ligne" ? (
+                `Payer ${formatAmount(total)}`
+              ) : (
+                "Réserver ma place"
+              )}
             </button>
           </form>
         )}

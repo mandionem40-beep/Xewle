@@ -14,8 +14,6 @@ export default function CommissionCard({ pricing }) {
   const [packPrice, setPackPrice] = useState(pricing.pack_price);
   const [proPrice, setProPrice] = useState(pricing.pro_price);
 
-  const [paymentNumber, setPaymentNumber] = useState(pricing.payment_number ?? "");
-  const [orangeNumber, setOrangeNumber] = useState(pricing.orange_number ?? "");
 
   const mutation = useMutation({
     mutationFn: (payload) => savePricing({ data: payload }),
@@ -37,8 +35,6 @@ export default function CommissionCard({ pricing }) {
       commissions,
       pack_price: Number(packPrice) || 0,
       pro_price: Number(proPrice) || 0,
-      payment_number: paymentNumber.trim(),
-      orange_number: orangeNumber.trim(),
     });
 
   return (
@@ -110,31 +106,6 @@ export default function CommissionCard({ pricing }) {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="mt-5 rounded-2xl border border-gold/40 bg-gold/10 p-4">
-        <p className="font-display text-[15px]">Vos numéros d'encaissement</p>
-        <p className="mt-1 text-[12px] leading-relaxed text-ivory/70">
-          Tous les paiements des pages arrivent ici. Un champ vide masque ce moyen de paiement pour les acheteurs.
-        </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {[
-            ["Numéro Wave", paymentNumber, setPaymentNumber],
-            ["Numéro Orange Money", orangeNumber, setOrangeNumber],
-          ].map(([label, value, update]) => (
-            <label key={label} className="block">
-              <span className="text-[12px] text-ivory/75">{label}</span>
-              <Input
-                type="tel"
-                value={value}
-                onChange={(event) => update(event.target.value)}
-                placeholder="77 000 00 00"
-                maxLength={40}
-                className={`mt-1.5 h-11 ${inputClass}`}
-              />
-            </label>
-          ))}
-        </div>
       </div>
 
       <button

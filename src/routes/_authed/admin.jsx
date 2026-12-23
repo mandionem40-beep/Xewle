@@ -4,7 +4,7 @@ import { getAdminData } from "@/lib/admin-fns";
 import { getCashDesk } from "@/lib/cashier-fns";
 import { PAYMENT_PROVIDERS } from "@/lib/payment-providers";
 import { formatAmount } from "@/lib/event-utils";
-import { PaymentQueue, WithdrawalQueue } from "@/components/admin/CashDesk";
+import { ReceiptList, WithdrawalQueue } from "@/components/admin/CashDesk";
 import AdminOverview from "@/components/admin/AdminOverview";
 import CommissionCard from "@/components/admin/CommissionCard";
 import PlanRequests from "@/components/admin/PlanRequests";
@@ -42,8 +42,8 @@ function AdminPage() {
     );
   }
 
-  const { overview, providers, pricing, planRequests, payments, withdrawals } = data;
-  const canCollect = Boolean(pricing.payment_number || pricing.orange_number);
+  const { overview, providers, pricing, planRequests, receipts, withdrawals } = data;
+  const canCollect = providers.some((item) => item.enabled && item.mode === "live");
 
   return (
     <div className="space-y-6">
@@ -87,26 +87,16 @@ function AdminPage() {
 
       {canCollect ? null : (
         <a
-          href="#encaissement"
+          href="#agregateur"
           className="flex items-start gap-3 rounded-3xl border border-gold/60 bg-gold/15 p-5 text-[13px] leading-relaxed text-plum"
         >
           <Wallet className="mt-0.5 size-5 shrink-0" />
           <span>
-            <span className="font-medium">Ajoutez votre numéro Wave ou Orange Money.</span> Tant qu'il manque, les
-            acheteurs ne peuvent payer qu'en espèces.
+            <span className="font-medium">Branchez PayDunya ou PayTech en production.</span> En attendant, vos
+            organisateurs ne peuvent encaisser que des espèces.
           </span>
         </a>
       )}
-
-      <section>
-        <p className="eyebrow text-gold">Caisse</p>
-        <h2 className="mt-2 font-display text-2xl text-plum">Paiements à vérifier</h2>
-        <p className="mt-1 text-[12px] text-plum/65">
-          Retrouvez la référence dans votre Wave ou Orange Money avant de confirmer. Une place non confirmée est
-          libérée après 24 h.
-        </p>
-        <PaymentQueue payments={payments} />
-      </section>
 
       <section>
         <p className="eyebrow text-gold">Retraits</p>
@@ -115,16 +105,22 @@ function AdminPage() {
       </section>
 
       <section>
+        <p className="eyebrow text-gold">Caisse</p>
+        <h2 className="mt-2 font-display text-2xl text-plum">Derniers paiements reçus</h2>
+        <ReceiptList receipts={receipts} />
+      </section>
+
+      <section>
         <p className="eyebrow text-gold">Formules</p>
         <h2 className="mt-2 font-display text-2xl text-plum">Pack et Pro à activer</h2>
         <PlanRequests requests={planRequests} />
       </section>
 
-      <section>
+      <section id="agregateur" className="scroll-mt-20">
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="eyebrow text-gold">Moyens de paiement</p>
-            <h2 className="mt-2 font-display text-2xl text-plum">Fournisseurs & API</h2>
+            <h2 className="mt-2 font-display text-2xl text-plum">Agrégateur</h2>
           </div>
           <p className="text-[11px] text-plum/45">{formatAmount(overview.pendingAmount)} à reverser</p>
         </div>
@@ -140,7 +136,7 @@ function AdminPage() {
         </div>
       </section>
 
-      <section id="encaissement" className="scroll-mt-20">
+      <section>
         <div>
           <p className="eyebrow text-gold">Modèle économique</p>
           <h2 className="mt-2 font-display text-2xl text-plum">Commissions & formules</h2>

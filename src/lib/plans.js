@@ -14,7 +14,7 @@ export const PLANS = [
       "1 événement actif",
       "RSVP et livre d'or illimités",
       "Billetterie et tickets QR code",
-      "Cadeaux Wave / Orange Money",
+      "Cadeaux et dons payés en ligne",
       "Statistiques de base",
       "Lien à partager sur WhatsApp",
     ],
@@ -85,9 +85,6 @@ export function normalizePricing(record) {
     commissions,
     pack_price: toPrice(record?.pack_price, DEFAULT_PRICING.pack_price),
     pro_price: toPrice(record?.pro_price, DEFAULT_PRICING.pro_price),
-    // Numéros de Xéwlé qui reçoivent tous les paiements : Wave, puis Orange Money.
-    payment_number: String(record?.payment_number || "").trim().slice(0, 40),
-    orange_number: String(record?.orange_number || "").trim().slice(0, 40),
   };
 }
 

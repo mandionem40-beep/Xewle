@@ -31,7 +31,7 @@ export default function GiftSection({ event, total, supporters }) {
             </p>
           ) : null}
           <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-plum/35">
-              Wave · Orange Money
+              {event.online_payment ? "Wave · Orange Money · Carte" : "Espèces"}
             </p>
           </div>
         ) : null}

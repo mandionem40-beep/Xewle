@@ -4,7 +4,8 @@ import { useRouter } from "@tanstack/react-router";
 import { Check, Copy, ShieldAlert, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { decidePayment, decideWithdrawal } from "@/lib/cashier-fns";
+import { decideWithdrawal } from "@/lib/cashier-fns";
+import { recheckPayments } from "@/lib/checkout-fns";
 import { copyText } from "@/lib/clipboard";
 import { formatAmount } from "@/lib/event-utils";
 import { providerLabel } from "@/lib/payment-providers";
@@ -31,53 +32,49 @@ function useDecision(action, messages) {
   });
 }
 
-export function PaymentQueue({ payments }) {
-  const decision = useDecision(decidePayment, {
-    accepted: "Paiement confirmé et ajouté au solde de l'organisateur.",
-    refused: "Paiement marqué comme non reçu.",
+export function ReceiptList({ receipts }) {
+  const router = useRouter();
+  const recheck = useMutation({
+    mutationFn: () => recheckPayments(),
+    onSuccess: ({ found }) => {
+      toast.success(found ? `${found} paiement${found > 1 ? "s" : ""} retrouvé${found > 1 ? "s" : ""}.` : "Tout est à jour.");
+      return router.invalidate();
+    },
+    onError: () => toast.error("La vérification a échoué. Réessayez."),
   });
-  if (!payments.length) return <Empty>Aucun paiement à vérifier.</Empty>;
 
   return (
-    <ul className="mt-4 grid gap-3 lg:grid-cols-2">
-      {payments.map((item) => (
-        <li key={item.id} className="surface-card rounded-3xl p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="min-w-0 truncate font-display text-lg text-plum">{item.payer}</p>
-            <p className="shrink-0 font-display text-lg text-plum">{formatAmount(item.amount)}</p>
-          </div>
-          <p className="mt-1 break-words text-[12px] text-plum/65">
-            {item.label}
-            {item.event ? ` · ${item.event}` : ""}
-          </p>
-          <p className="mt-1 text-[12px] text-plum/65">
-            {providerLabel(item.method)} · {formatWhen(item.created_date)}
-            {item.phone ? ` · ${item.phone}` : ""}
-          </p>
-          <p className="mt-2 text-[13px] text-plum">
-            Référence <span className="font-medium">{item.reference}</span>
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              disabled={decision.isPending}
-              onClick={() => decision.mutate({ kind: item.kind, id: item.id, accept: true })}
-              className={ACCEPT}
-            >
-              <Check className="size-4" /> Argent reçu
-            </button>
-            <button
-              type="button"
-              disabled={decision.isPending}
-              onClick={() => decision.mutate({ kind: item.kind, id: item.id, accept: false })}
-              className={REFUSE}
-            >
-              Non reçu
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="surface-card mt-4 rounded-3xl p-5">
+      {receipts.length ? (
+        <ul className="divide-y divide-plum/10">
+          {receipts.map((item) => (
+            <li key={item.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
+              <div className="min-w-0">
+                <p className="truncate text-[14px] text-plum">{item.label}</p>
+                <p className="mt-0.5 text-[12px] text-plum/65">
+                  {providerLabel(item.provider)} · {formatWhen(item.paid_at)}
+                  {item.test ? " · test" : ""}
+                </p>
+                {item.refund ? (
+                  <p className="mt-1 text-[12px] font-medium text-rose-700">Payé deux fois : à rembourser</p>
+                ) : null}
+              </div>
+              <p className="shrink-0 font-display text-[16px] text-plum">{formatAmount(item.amount)}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[13px] text-plum/65">Aucun paiement en ligne pour le moment.</p>
+      )}
+      <button
+        type="button"
+        onClick={() => recheck.mutate()}
+        disabled={recheck.isPending}
+        className="btn-glass mt-3 h-11 w-full rounded-full border border-plum/15 text-[13px] text-plum disabled:opacity-50"
+      >
+        {recheck.isPending ? "Vérification…" : "Revérifier les paiements en attente"}
+      </button>
+    </div>
   );
 }
 

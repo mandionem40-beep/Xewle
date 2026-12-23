@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Logo from "@/components/brand/Logo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AlertTriangle, CalendarDays, MapPin } from "lucide-react";
+import PayButton from "@/components/ui/PayButton";
+import { payTicket } from "@/lib/checkout-fns";
 import { getTicketByCode } from "@/lib/server-fns";
 import { formatAmount, formatEventDate } from "@/lib/event-utils";
 import { themeStyle } from "@/lib/themes";
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/ticket/$code")({
 });
 
 function TicketPage() {
-  const { ticket, event, expired, payout } = Route.useLoaderData();
+  const { ticket, event, expired, online } = Route.useLoaderData();
   const cardRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
@@ -56,15 +58,20 @@ function TicketPage() {
           <div className="mt-4 rounded-2xl border border-gold/50 bg-white px-4 py-3.5 text-[13px] leading-relaxed text-plum/75">
             <p className="font-medium text-plum">Paiement en attente</p>
             <p className="mt-1">
-              {payout
-                ? `Envoyez ${formatAmount(ticket.price)} à Xéwlé, au ${payout} (${ticket.method === "wave" ? "Wave" : "Orange Money"}), avec la référence ${ticket.reference}.`
+              {online
+                ? `Il reste ${formatAmount(ticket.price)} à payer. Votre place est gardée 2 h.`
                 : `${formatAmount(ticket.price)} à régler à l'entrée. Référence ${ticket.reference}.`}{" "}
-              Gardez cette page : le QR code s'affiche dès que le paiement est confirmé.
+              Gardez cette page : le QR code s'affiche dès que le paiement est reçu.
             </p>
+            {online ? (
+              <PayButton action={() => payTicket({ data: { code: ticket.code } })} className="mt-3 w-full">
+                Payer {formatAmount(ticket.price)}
+              </PayButton>
+            ) : null}
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="btn-plum mt-3 h-11 w-full rounded-full text-[13px] font-medium text-ivory"
+              className="btn-glass mt-2 h-11 w-full rounded-full text-[13px] font-medium text-plum"
             >
               Actualiser mon billet
             </button>

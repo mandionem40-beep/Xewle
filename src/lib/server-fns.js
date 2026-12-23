@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { normalizeTicketCode, SEAT_HOLD_MS } from "@/lib/event-utils";
 import { isExampleSlug } from "@/lib/examples";
+import { CLOSED, onlinePaymentOpen, refreshTarget, startCheckout } from "@/lib/checkout.server";
 import { forget, remember } from "@/lib/memo";
 import { activePlan, loadPricing, planPrice } from "@/lib/plans";
 
@@ -214,33 +216,35 @@ const publicEvent = (event) => ({
 
 // Billets réglés : seuls ceux-là comptent dans les ventes.
 const PAID = ["valide", "utilise"];
-const HOLD_MS = 24 * 3600 * 1000;
 
-// Une réservation Wave ou Orange Money non réglée garde la place 24 h, puis la libère.
+// Payé, ou page de paiement ouverte dans la journée : l'argent peut encore arriver.
+const moneyAtStake = (settled) => [
+  { status: { $in: settled } },
+  { status: "en_attente", created_date: { $gt: new Date(Date.now() - 86400000).toISOString() } },
+];
+
+// Une réservation en ligne non réglée garde la place 2 h, puis la libère.
 const holdsSeat = (eventId) => ({
   event_id: eventId,
   $or: [
     { status: { $in: PAID } },
     { status: "en_attente", method: "especes" },
-    { status: "en_attente", created_date: { $gt: new Date(Date.now() - HOLD_MS).toISOString() } },
+    { status: "en_attente", created_date: { $gt: new Date(Date.now() - SEAT_HOLD_MS).toISOString() } },
   ],
 });
 
-// Wave et Orange Money arrivent chez Xéwlé ; seules les espèces passent de la main à la main.
-const isMobileMoney = (method) => method === "wave" || method === "orange_money";
-
-const payoutNumbers = async (b) => {
-  const pricing = await remember("pricing", 60_000, () => loadPricing(b));
-  return { wave: pricing.payment_number, orange_money: pricing.orange_number };
-};
-
-async function mobileNumber(b, method) {
-  const number = (await payoutNumbers(b))[method];
-  if (!number) throw refuse("Ce moyen de paiement n'est pas encore ouvert", 503);
-  return number;
-}
-
 const refuse = (message, status) => Object.assign(new Error(message), { status });
+
+// Sans page de paiement, l'achat est annulé : il ne doit pas bloquer une place.
+async function openOrCancel(b, kind, record, { amount, label }) {
+  try {
+    return await startCheckout(b, { kind, targetId: record.id, amount, label: label.slice(0, 120) });
+  } catch (error) {
+    console.error("Page de paiement non ouverte", error?.message);
+    await b.entities[kind].updateMany({ id: record.id, status: "en_attente" }, { $set: { status: "annule" } });
+    throw refuse("Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.", 503);
+  }
+}
 
 // Les billets et les cadeaux ne se modifient que d'ici, après avoir vérifié à qui ils appartiennent.
 async function ownedRecord(context, entity, id) {
@@ -528,8 +532,8 @@ export const deleteEvent = createServerFn({ method: "POST" })
     // Effacer la page effacerait aussi la trace de l'argent encaissé et les billets des acheteurs.
     const money = { event_id: data.id, collected_by: "plateforme" };
     const [gifts, tickets] = await Promise.all([
-      b.entities.Gift.count({ ...money, status: { $in: ["en_attente", "recu"] } }),
-      b.entities.Ticket.count({ ...money, status: { $in: ["en_attente", ...PAID] } }),
+      b.entities.Gift.count({ ...money, $or: moneyAtStake(["recu"]) }),
+      b.entities.Ticket.count({ ...money, $or: moneyAtStake(PAID) }),
     ]);
     if (gifts + tickets > 0) {
       throw refuse("Des paiements sont liés à cette page. Dépubliez-la plutôt que de la supprimer.", 409);
@@ -603,13 +607,12 @@ async function loadPublicEvent(b, slug) {
   });
   const row = confirmed?.rows?.[0];
 
-  const numbers = await payoutNumbers(b);
+  const online = isExampleSlug(event.slug) || (await onlinePaymentOpen(b));
 
   return {
     event: {
       ...base,
-      // Moyens ouverts seulement : le numéro n'est donné qu'à la personne qui paie.
-      mobile_methods: Object.keys(numbers).filter((method) => numbers[method] || isExampleSlug(event.slug)),
+      online_payment: online,
       needs: (isSupport ? event.needs ?? [] : []).map((need) => ({
         id: need.id,
         label: need.label,
@@ -706,7 +709,7 @@ export const submitGift = createServerFn({ method: "POST" })
       slug: z.string().min(1).max(140),
       sender_name: z.string().min(1).max(120),
       amount: z.number().min(500).max(20000000),
-      method: z.enum(["wave", "orange_money", "especes"]),
+      method: z.enum(["en_ligne", "especes"]),
       message: z.string().max(600),
     }),
   )
@@ -716,13 +719,13 @@ export const submitGift = createServerFn({ method: "POST" })
     if (!event || event.published === false) throw refuse("Événement introuvable", 404);
     // Une page d'exemple ne demande jamais d'argent réel.
     const demo = isExampleSlug(event.slug);
-    const mobile = !demo && isMobileMoney(data.method);
-    const number = mobile ? await mobileNumber(b, data.method) : "";
+    const online = !demo && data.method === "en_ligne";
+    if (online && !(await onlinePaymentOpen(b))) throw refuse(CLOSED, 503);
     const reference = `XW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random()
       .toString(36)
       .slice(2, 4)
       .toUpperCase()}`;
-    await b.entities.Gift.create({
+    const created = await b.entities.Gift.create({
       event_id: event.id,
       host_id: event.created_by_id,
       sender_name: data.sender_name,
@@ -732,9 +735,15 @@ export const submitGift = createServerFn({ method: "POST" })
       reference,
       message: data.message,
       status: "en_attente",
-      collected_by: mobile ? "plateforme" : "organisateur",
+      collected_by: online ? "plateforme" : "organisateur",
     });
-    return { ok: true, reference, number, demo };
+    const url = online
+      ? await openOrCancel(b, "Gift", created, {
+          amount: data.amount,
+          label: `${event.kind === "soutien" ? "Don" : "Cadeau"} · ${event.names || event.title}`,
+        })
+      : "";
+    return { ok: true, reference, demo, url };
   });
 
 export const submitPledge = createServerFn({ method: "POST" })
@@ -851,12 +860,6 @@ export const searchPlaces = createServerFn({ method: "POST" })
 
 const TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-const normalizeCode = (value) =>
-  String(value || "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, 40);
-
 function randomTicketCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   let raw = "";
@@ -870,7 +873,7 @@ async function uniqueTicketCode(b) {
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const code = randomTicketCode();
     const existing = asArray(
-      await b.entities.Ticket.filter({ code_key: normalizeCode(code) }, { limit: 1 }),
+      await b.entities.Ticket.filter({ code_key: normalizeTicketCode(code) }, { limit: 1 }),
     );
     if (!existing.length) return code;
   }
@@ -915,7 +918,7 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       last_name: z.string().min(1).max(80),
       phone: z.string().max(40),
       promo_code: z.string().max(30),
-      method: z.enum(["wave", "orange_money", "especes"]),
+      method: z.enum(["en_ligne", "especes"]),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -964,8 +967,8 @@ export const purchaseTicket = createServerFn({ method: "POST" })
     const price = Math.max(0, Math.round(basePrice * (1 - discount / 100)));
 
     const demo = isExampleSlug(event.slug);
-    const mobile = !demo && price > 0 && isMobileMoney(data.method);
-    const number = mobile ? await mobileNumber(b, data.method) : "";
+    const online = !demo && price > 0 && data.method === "en_ligne";
+    if (online && !(await onlinePaymentOpen(b))) throw refuse(CLOSED, 503);
 
     const created = await b.entities.Ticket.create({
       event_id: event.id,
@@ -979,20 +982,23 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       buyer_last_name: data.last_name,
       phone: data.phone,
       code,
-      code_key: normalizeCode(code),
+      code_key: normalizeTicketCode(code),
       method: data.method,
       reference,
       // Un billet payant n'est valable qu'après confirmation du paiement ; un billet gratuit l'est tout de suite.
       status: price > 0 ? "en_attente" : "valide",
-      collected_by: mobile ? "plateforme" : "organisateur",
+      collected_by: online ? "plateforme" : "organisateur",
     });
+    const url = online
+      ? await openOrCancel(b, "Ticket", created, { amount: price, label: `Billet ${type.name} · ${event.names || event.title}` })
+      : "";
     forget(`event:${data.slug}`);
 
     return {
       ok: true,
+      url,
       ticket: publicTicket(created),
       event: eventSummary(event),
-      number,
       demo,
     };
   });
@@ -1001,7 +1007,7 @@ export const getTicketByCode = createServerFn({ method: "GET" })
   .validator(z.object({ code: z.string().min(3).max(120) }))
   .handler(async ({ data, context }) => {
     const b = service(context);
-    const key = normalizeCode(data.code);
+    const key = normalizeTicketCode(data.code);
     if (!key) return null;
     const found = asArray(await b.entities.Ticket.filter({ code_key: key }, { limit: 1 }))[0];
     if (!found) return null;
@@ -1012,10 +1018,12 @@ export const getTicketByCode = createServerFn({ method: "GET" })
       if (error?.status !== 404) throw error;
     }
     if (!event) return null;
-    const waiting = found.status === "en_attente";
+    let ticket = found;
+    const online = found.status === "en_attente" && found.collected_by === "plateforme";
+    if (online && (await refreshTarget(b, "Ticket", found.id))) ticket = await b.entities.Ticket.get(found.id);
     return {
-      ticket: publicTicket(found),
-      payout: waiting && found.collected_by === "plateforme" ? (await payoutNumbers(b))[found.method] || "" : "",
+      ticket: publicTicket(ticket),
+      online: online && ticket.status === "en_attente",
       event: {
         ...eventSummary(event),
         kind: event.kind || "faire_part",
@@ -1058,7 +1066,7 @@ export const verifyTicket = createServerFn({ method: "POST" })
   .validator(z.object({ code: z.string().min(3).max(120), paid: z.boolean().optional() }))
   .handler(async ({ data, context }) => {
     const b = service(context);
-    const key = normalizeCode(data.code);
+    const key = normalizeTicketCode(data.code);
     if (!key) return { status: "introuvable" };
 
     const found = asArray(await b.entities.Ticket.filter({ code_key: key }, { limit: 1 }))[0];

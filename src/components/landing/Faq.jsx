@@ -15,7 +15,7 @@ const QUESTIONS = [
   },
   {
     q: "Comment sont reçus les cadeaux et les paiements ?",
-    a: "Xéwlé encaisse les paiements Wave et Orange Money pour vous : votre numéro n'est jamais affiché. Chaque paiement vérifié s'ajoute à votre solde, puis vous demandez votre retrait depuis votre espace.",
+    a: "L'acheteur paie en ligne par Wave, Orange Money ou carte, sur une page sécurisée. Votre numéro n'est jamais affiché. Chaque paiement reçu s'ajoute à votre solde, puis vous demandez votre retrait depuis votre espace.",
   },
   {
     q: "Comment contrôler les billets à l'entrée ?",
