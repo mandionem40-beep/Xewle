@@ -28,6 +28,9 @@ export default function SiteFooter() {
           <a href="/#fonctionnalites" className="transition hover:text-gold">
             Fonctionnalités
           </a>
+          <a href="/confidentialite" className="transition hover:text-gold">
+            Confidentialité
+          </a>
         </div>
       </div>
       <div className="border-t border-ivory/10">
