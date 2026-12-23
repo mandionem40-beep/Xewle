@@ -24,8 +24,8 @@ export default function SiteHeader() {
         <div className={`glass mx-auto max-w-6xl p-1.5 pl-3 ${open ? "rounded-[1.75rem]" : "rounded-full"}`}>
           <div className="flex items-center justify-between gap-2">
             <Link to="/" className="flex min-w-0 items-center gap-2" onClick={close}>
-              <Logo title="" className="size-10 shrink-0" />
-              <span className="truncate font-display text-2xl font-semibold tracking-tight text-plum">Xewlé</span>
+              <Logo title="" className="size-9 shrink-0 min-[360px]:size-10" />
+              <span className="truncate font-display text-xl font-semibold min-[360px]:text-2xl tracking-tight text-plum">Xewlé</span>
             </Link>
 
             <nav className="hidden items-center gap-7 text-[13px] text-plum/70 lg:flex">
@@ -39,7 +39,7 @@ export default function SiteHeader() {
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 to={isAuthenticated ? "/dashboard" : "/login"}
-                className="btn-glass inline-flex h-11 items-center rounded-full border border-plum/10 px-4 text-[13px] font-medium text-plum"
+                className="btn-glass inline-flex h-11 items-center whitespace-nowrap rounded-full border border-plum/10 px-3 min-[360px]:px-4 text-[13px] font-medium text-plum"
               >
                 {isAuthenticated ? "Mon espace" : "Se connecter"}
               </Link>

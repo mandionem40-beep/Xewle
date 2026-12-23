@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Calendar, MapPin } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import GoldFrame from "@/components/landing/GoldFrame";
 import HeroCountdown from "@/components/landing/HeroCountdown";
 import { HERO_SLIDES } from "@/lib/examples";
@@ -68,6 +68,10 @@ export default function HeroShowcase() {
             <MapPin className="size-3.5 text-gold" /> {slide.place}
           </p>
           <HeroCountdown date={slide.date} />
+          <span className="btn-plum mt-4 inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[12.5px] font-medium text-ivory">
+            Voir la page
+            <ArrowUpRight className="size-3.5 text-gold-soft" />
+          </span>
         </div>
       </Link>
 

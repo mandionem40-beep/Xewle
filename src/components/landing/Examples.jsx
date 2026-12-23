@@ -51,7 +51,10 @@ export default function Examples() {
                   {example.text}
                 </p>
               </div>
-              <ArrowUpRight className="mt-1 size-4 shrink-0 text-plum/35 transition group-hover:text-gold" />
+              <span className="btn-plum inline-flex h-9 shrink-0 items-center gap-1 self-end rounded-full pl-3.5 pr-2.5 text-[12px] font-medium text-ivory">
+                Voir
+                <ArrowUpRight className="size-3.5 text-gold-soft transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
             </div>
           </Link>
           )}
