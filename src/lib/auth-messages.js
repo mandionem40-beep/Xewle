@@ -14,7 +14,13 @@ const KNOWN = [
   [/phone/i, "Numéro de téléphone invalide. Vérifiez-le puis réessayez."],
 ];
 
+const EMAIL_LIMIT = /email rate limit|over_email_send_rate_limit/i;
+const EMAIL_CLOSED = /address.*not.*authorized|email_address_not_authorized|error sending/i;
+
 export function authMessage(error, fallback = "Une erreur est survenue. Réessayez.") {
+  const details = `${error?.code || ""} ${error?.message || ""}`;
+  if (EMAIL_LIMIT.test(details)) return "Trop d'e-mails envoyés pour le moment. Réessayez dans une heure.";
+  if (EMAIL_CLOSED.test(details)) return "L'e-mail n'a pas pu partir. Réessayez plus tard ou contactez Xéwlé.";
   if (error?.status === 429) return "Trop de tentatives. Patientez une minute puis réessayez.";
   const message = error?.message || "";
   return KNOWN.find(([pattern]) => pattern.test(message))?.[1] ?? fallback;
