@@ -23,6 +23,7 @@ export const savePricing = createServerFn({ method: "POST" })
       pack_price: z.number().min(0).max(2000000),
       pro_price: z.number().min(0).max(2000000),
       payment_number: z.string().max(40),
+      orange_number: z.string().max(40),
     }),
   )
   .handler(async ({ data, context }) => {

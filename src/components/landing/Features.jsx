@@ -28,7 +28,7 @@ const FEATURES = [
   {
     icon: Gift,
     title: "Cadeaux en argent",
-    text: "Un bouton « Envoyer un cadeau » avec le montant, le nom et vos numéros Wave ou Orange Money.",
+    text: "Un bouton « Envoyer un cadeau » par Wave ou Orange Money. Votre numéro reste privé : vous retirez l'argent depuis votre espace.",
   },
   {
     icon: QrCode,

@@ -57,8 +57,8 @@ function TicketPage() {
             <p className="font-medium text-plum">Paiement en attente</p>
             <p className="mt-1">
               {payout
-                ? `Envoyez ${formatAmount(ticket.price)} au ${payout} avec la référence ${ticket.reference}.`
-                : `${formatAmount(ticket.price)} à régler auprès de l'organisateur. Référence ${ticket.reference}.`}{" "}
+                ? `Envoyez ${formatAmount(ticket.price)} à Xéwlé, au ${payout} (${ticket.method === "wave" ? "Wave" : "Orange Money"}), avec la référence ${ticket.reference}.`
+                : `${formatAmount(ticket.price)} à régler à l'entrée. Référence ${ticket.reference}.`}{" "}
               Gardez cette page : le QR code s'affiche dès que le paiement est confirmé.
             </p>
             <button

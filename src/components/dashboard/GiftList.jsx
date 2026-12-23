@@ -8,7 +8,6 @@ const METHOD_LABELS = {
   wave: "Wave",
   orange_money: "Orange Money",
   especes: "Espèces",
-  autre: "Autre",
 };
 
 export default function GiftList({ gifts, support = false }) {
@@ -48,6 +47,10 @@ export default function GiftList({ gifts, support = false }) {
                     <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-green-700">
                       <Check className="size-2.5" /> Reçu
                     </span>
+                  ) : gift.status === "annule" ? (
+                    <span className="mt-1 inline-block rounded-full bg-rose-50 px-2 py-0.5 text-[11px] text-rose-700">Non reçu</span>
+                  ) : gift.collected_by === "plateforme" ? (
+                    <span className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">En vérification</span>
                   ) : (
                     <button
                       type="button"
@@ -73,7 +76,7 @@ export default function GiftList({ gifts, support = false }) {
       )}
 
       <p className="mt-4 rounded-xl bg-gold/10 px-3 py-2 text-[10px] leading-relaxed text-plum/50">
-        L'argent arrive directement sur votre numéro. Vérifiez la référence, puis appuyez sur « Marquer reçu ».
+        Xéwlé vérifie les paiements Wave et Orange Money, puis les ajoute à votre solde. Pour des espèces, appuyez sur « Marquer reçu ».
       </p>
     </div>
   );

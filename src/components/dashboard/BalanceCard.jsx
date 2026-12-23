@@ -13,7 +13,7 @@ export default function BalanceCard({ finances }) {
     giftTotal,
     ticketTotal,
     commission,
-    ratesLabel,
+    pending,
     available,
     withdrawn,
     withdrawals,
@@ -48,7 +48,7 @@ export default function BalanceCard({ finances }) {
         <div className="glass-dark rounded-2xl px-4 py-3">
           <p className="text-[11px] text-ivory/70">Commission</p>
           <p className="mt-1.5 font-display text-lg text-gold-soft">− {formatAmount(commission)}</p>
-          <p className="mt-0.5 text-[10px] leading-relaxed text-ivory/40">{ratesLabel}</p>
+          <p className="mt-0.5 text-[10px] leading-relaxed text-ivory/40">Taux du jour de chaque paiement</p>
         </div>
         <div className="glass-dark rounded-2xl px-4 py-3">
           <p className="text-[11px] text-ivory/70">Déjà retiré</p>
@@ -73,8 +73,8 @@ export default function BalanceCard({ finances }) {
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-ivory/65">
-        Seul l'argent encaissé par Xéwlé figure ici. Les paiements envoyés sur votre numéro Wave ou Orange
-        Money sont déjà chez vous.
+        {pending ? `${formatAmount(pending)} en cours de vérification. ` : ""}
+        Votre numéro n'est jamais affiché sur vos pages. Les espèces reçues en main propre ne figurent pas ici.
       </p>
 
       <WithdrawalList withdrawals={withdrawals} />

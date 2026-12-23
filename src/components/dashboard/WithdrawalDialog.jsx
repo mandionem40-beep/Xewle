@@ -61,8 +61,8 @@ export default function WithdrawalDialog({ open, onOpenChange, available }) {
         <DialogHeader>
           <DialogTitle className="font-display text-xl text-plum">Demander un retrait</DialogTitle>
           <DialogDescription className="text-[12px] text-plum/55">
-            {formatAmount(available)} disponibles. Le virement sera envoyé sur votre numéro mobile.
-            Le délai de traitement sera précisé prochainement.
+            {formatAmount(available)} disponibles. Xéwlé vérifie la demande, puis envoie l'argent sur ce
+            numéro. Il n'est jamais affiché sur vos pages.
           </DialogDescription>
         </DialogHeader>
 

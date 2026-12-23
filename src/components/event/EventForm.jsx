@@ -52,8 +52,6 @@ const toForm = (event) => {
       gift_notes: "",
       fund_goal: "",
       fund_goal_label: "",
-      wave_number: "",
-      orange_number: "",
       rsvp_deadline: "",
       gifts_enabled: true,
       fund_enabled: true,
@@ -92,8 +90,6 @@ const toForm = (event) => {
     gift_notes: event.gift_notes || "",
     fund_goal: event.fund_goal ? String(event.fund_goal) : "",
     fund_goal_label: event.fund_goal_label || "",
-    wave_number: event.wave_number || "",
-    orange_number: event.orange_number || "",
     rsvp_deadline: event.rsvp_deadline || "",
     gifts_enabled: event.gifts_enabled !== false,
     fund_enabled: event.fund_enabled !== false,
@@ -233,8 +229,6 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
       parking: form.parking.trim(),
       gift_notes: form.gift_notes.trim(),
       fund_goal_label: form.fund_goal_label.trim(),
-      wave_number: form.wave_number.trim(),
-      orange_number: form.orange_number.trim(),
       fund_goal: isTicketing ? 0 : Number(form.fund_goal) || 0,
       program: form.program.filter((item) => item.title.trim()),
       palette: form.palette || null,
@@ -538,26 +532,10 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
             onChange={(promo_codes) => set({ promo_codes })}
           />
 
-          <div className="grid gap-4 border-t border-plum/10 pt-4 sm:grid-cols-2">
-            <Field label="Numéro Wave (paiement)">
-              <Input
-                value={form.wave_number}
-                onChange={(event) => set({ wave_number: event.target.value })}
-                placeholder="77 000 00 00"
-                maxLength={40}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Numéro Orange Money (paiement)">
-              <Input
-                value={form.orange_number}
-                onChange={(event) => set({ orange_number: event.target.value })}
-                placeholder="77 000 00 00"
-                maxLength={40}
-                className={inputClass}
-              />
-            </Field>
-          </div>
+          <p className="rounded-xl bg-gold/10 px-3 py-2.5 text-[12px] leading-relaxed text-plum/70">
+            Xéwlé encaisse les ventes pour vous, sans afficher votre numéro. Demandez ensuite votre retrait depuis
+            votre espace.
+          </p>
 
           <Field label="Équipe à l'entrée (facultatif)">
             <Input
@@ -632,33 +610,10 @@ export default function EventForm({ initial, onSubmit, submitting, submitLabel }
             />
           </div>
 
-          {form.gifts_enabled ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Numéro Wave">
-                <Input
-                  value={form.wave_number}
-                  onChange={(event) => set({ wave_number: event.target.value })}
-                  placeholder="77 000 00 00"
-                  maxLength={40}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Numéro Orange Money">
-                <Input
-                  value={form.orange_number}
-                  onChange={(event) => set({ orange_number: event.target.value })}
-                  placeholder="77 000 00 00"
-                  maxLength={40}
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-          ) : null}
-
           <p className="rounded-xl bg-gold/10 px-3 py-2.5 text-[11px] leading-relaxed text-plum/60">
             {isSupport
-              ? "Les dons arrivent directement sur ces numéros. Confirmez chaque don reçu dans votre tableau de bord : la collecte avance alors sur la page."
-              : "Vos invités envoient le montant directement sur ces numéros. Marquez ensuite le cadeau comme reçu dans votre tableau de bord."}
+              ? "Xéwlé encaisse les dons pour vous, sans afficher votre numéro. La collecte avance dès qu'un paiement est vérifié, puis vous demandez votre retrait."
+              : "Xéwlé encaisse les cadeaux pour vous, sans afficher votre numéro. Demandez ensuite votre retrait depuis votre espace."}
           </p>
         </Section>
       )}

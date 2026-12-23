@@ -50,8 +50,8 @@ export default function TicketList({ tickets }) {
 
       {waiting ? (
         <p className="mt-3 rounded-2xl bg-gold/15 px-4 py-3 text-[12px] leading-relaxed text-plum/80">
-          Vérifiez la référence dans votre Wave ou Orange Money avant de confirmer : le billet devient valable
-          aussitôt. Une réservation mobile non payée libère sa place après 24 h.
+          Xéwlé vérifie les paiements Wave et Orange Money : le billet devient valable tout seul. Confirmez
+          seulement les espèces que vous avez reçues.
         </p>
       ) : null}
 
@@ -60,7 +60,10 @@ export default function TicketList({ tickets }) {
       ) : (
         <ul className="mt-3 divide-y divide-plum/10">
           {sorted.map((ticket) => {
-            const status = STATUS[ticket.status] ?? STATUS.en_attente;
+            const status =
+              ticket.status === "en_attente" && ticket.collected_by === "plateforme"
+                ? { label: "En vérification", className: STATUS.en_attente.className }
+                : (STATUS[ticket.status] ?? STATUS.en_attente);
             return (
               <li key={ticket.id} className="py-3.5">
                 <div className="flex items-start justify-between gap-3">
@@ -81,7 +84,7 @@ export default function TicketList({ tickets }) {
                   </div>
                 </div>
 
-                {ticket.status === "en_attente" ? (
+                {ticket.status === "en_attente" && ticket.collected_by !== "plateforme" ? (
                   <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
                     <button
                       type="button"

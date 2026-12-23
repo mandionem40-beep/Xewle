@@ -25,7 +25,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
-  const [method, setMethod] = useState("wave");
+  const [method, setMethod] = useState(event.mobile_methods?.[0] ?? "especes");
   const [promo, setPromo] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -48,7 +48,9 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
       setError(
         /épuisé/.test(issue?.message)
           ? "Ce type de ticket vient d'être épuisé."
-          : "La réservation n'a pas pu être enregistrée. Réessayez.",
+          : /pas encore ouvert/.test(issue?.message)
+            ? "Ce moyen de paiement n'est pas disponible. Choisissez-en un autre."
+            : "La réservation n'a pas pu être enregistrée. Réessayez.",
       ),
   });
 
@@ -83,8 +85,8 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
   };
 
   const waiting = result?.ticket.status === "en_attente";
-  const payoutNumber =
-    method === "wave" ? result?.wave_number : method === "orange_money" ? result?.orange_number : "";
+  const payoutNumber = result?.number;
+  const methods = METHODS.filter((item) => item.value === "especes" || event.mobile_methods?.includes(item.value));
 
   return (
     <Dialog
@@ -101,7 +103,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
           </DialogTitle>
           <DialogDescription className="text-[12px] leading-relaxed text-plum/55">
             {waiting
-              ? "Il reste à régler : votre QR code apparaît dès que l'organisateur confirme."
+              ? "Il reste à régler : votre QR code apparaît dès que le paiement est vérifié."
               : result
               ? "Conservez-le précieusement : il sera scanné à l'entrée."
               : "Un ticket par achat, nominatif et vérifié à l'entrée."}
@@ -136,23 +138,22 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
             </div>
 
             <div className="mt-3 rounded-2xl border border-plum/10 bg-ivory/40 p-3 text-left">
-              {!waiting ? (
+              {result.demo ? (
+                <p className="text-[13px] leading-relaxed text-plum/75">
+                  Ceci est une page d'exemple : n'envoyez pas d'argent.
+                </p>
+              ) : !waiting ? (
                 <p className="text-[13px] leading-relaxed text-plum/75">Entrée gratuite : rien à régler.</p>
               ) : payoutNumber ? (
                 <p className="text-[13px] leading-relaxed text-plum/75">
-                  Envoyez {formatAmount(result.ticket.price)} au {payoutNumber} via{" "}
+                  Envoyez {formatAmount(result.ticket.price)} à Xéwlé, au {payoutNumber}, via{" "}
                   {method === "wave" ? "Wave" : "Orange Money"} en indiquant la référence{" "}
                   <span className="font-medium text-plum">{result.ticket.reference}</span>. Votre place est
                   gardée 24 h.
                 </p>
-              ) : method === "especes" ? (
-                <p className="text-[13px] leading-relaxed text-plum/75">
-                  Payez en espèces à l'entrée : présentez le code ci-dessus.
-                </p>
               ) : (
                 <p className="text-[13px] leading-relaxed text-plum/75">
-                  Contactez l'organisateur pour le règlement, avec la référence{" "}
-                  <span className="font-medium text-plum">{result.ticket.reference}</span>.
+                  Payez en espèces à l'entrée : présentez le code ci-dessus.
                 </p>
               )}
             </div>
@@ -258,7 +259,7 @@ export default function TicketDialog({ event, initialTypeId, open, onOpenChange 
             <div>
               <Label className="text-[11px] uppercase tracking-[0.15em] text-plum/50">Paiement</Label>
               <div className="mt-2 flex flex-wrap gap-2">
-                {METHODS.map((item) => (
+                {methods.map((item) => (
                   <button
                     key={item.value}
                     type="button"

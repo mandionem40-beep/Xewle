@@ -15,11 +15,12 @@ export default function CommissionCard({ pricing }) {
   const [proPrice, setProPrice] = useState(pricing.pro_price);
 
   const [paymentNumber, setPaymentNumber] = useState(pricing.payment_number ?? "");
+  const [orangeNumber, setOrangeNumber] = useState(pricing.orange_number ?? "");
 
   const mutation = useMutation({
     mutationFn: (payload) => savePricing({ data: payload }),
     onSuccess: () => {
-      toast.success("Barème enregistré.");
+      toast.success("Réglages enregistrés.");
       router.invalidate();
     },
     onError: () => toast.error("Enregistrement impossible."),
@@ -37,6 +38,7 @@ export default function CommissionCard({ pricing }) {
       pack_price: Number(packPrice) || 0,
       pro_price: Number(proPrice) || 0,
       payment_number: paymentNumber.trim(),
+      orange_number: orangeNumber.trim(),
     });
 
   return (
@@ -45,7 +47,7 @@ export default function CommissionCard({ pricing }) {
       <h2 className="mt-2 font-display text-2xl">Barème par formule</h2>
       <p className="mt-2 max-w-lg text-[12px] leading-relaxed text-ivory/55">
         L'acheteur ne paie jamais de frais : la commission est déduite des recettes de
-        l'organisateur au moment du retrait.
+        l'organisateur à la confirmation de chaque paiement.
       </p>
 
       <div className="mt-5 space-y-3">
@@ -110,17 +112,30 @@ export default function CommissionCard({ pricing }) {
         ))}
       </div>
 
-      <label className="mt-4 block">
-        <span className="text-[12px] text-ivory/75">Numéro Wave ou Orange Money où vous recevez le Pack et le Pro</span>
-        <Input
-          type="tel"
-          value={paymentNumber}
-          onChange={(event) => setPaymentNumber(event.target.value)}
-          placeholder="77 000 00 00"
-          maxLength={40}
-          className={`mt-1.5 h-11 ${inputClass}`}
-        />
-      </label>
+      <div className="mt-5 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+        <p className="font-display text-[15px]">Vos numéros d'encaissement</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-ivory/70">
+          Tous les paiements des pages arrivent ici. Un champ vide masque ce moyen de paiement pour les acheteurs.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {[
+            ["Numéro Wave", paymentNumber, setPaymentNumber],
+            ["Numéro Orange Money", orangeNumber, setOrangeNumber],
+          ].map(([label, value, update]) => (
+            <label key={label} className="block">
+              <span className="text-[12px] text-ivory/75">{label}</span>
+              <Input
+                type="tel"
+                value={value}
+                onChange={(event) => update(event.target.value)}
+                placeholder="77 000 00 00"
+                maxLength={40}
+                className={`mt-1.5 h-11 ${inputClass}`}
+              />
+            </label>
+          ))}
+        </div>
+      </div>
 
       <button
         type="button"
@@ -128,7 +143,7 @@ export default function CommissionCard({ pricing }) {
         disabled={mutation.isPending}
         className="btn-gold bg-gold mt-4 inline-flex h-11 items-center justify-center rounded-full px-5 text-[13px] font-medium text-plum disabled:opacity-50"
       >
-        {mutation.isPending ? "Enregistrement…" : "Enregistrer le barème"}
+        {mutation.isPending ? "Enregistrement…" : "Enregistrer"}
       </button>
     </section>
   );

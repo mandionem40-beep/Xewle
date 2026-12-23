@@ -27,6 +27,7 @@ export default function WithdrawalList({ withdrawals }) {
                   {providerLabel(request.method)} · {request.phone}
                   {request.created_date ? ` · ${formatShortDate(request.created_date.slice(0, 10))}` : ""}
                 </p>
+                {request.note ? <p className="mt-1 text-[12px] text-ivory/70">{request.note}</p> : null}
               </div>
               <span className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] ${status.className}`}>
                 {status.label}

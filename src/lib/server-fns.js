@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { isExampleSlug } from "@/lib/examples";
 import { forget, remember } from "@/lib/memo";
 import { activePlan, loadPricing, planPrice } from "@/lib/plans";
 
@@ -119,8 +120,6 @@ const eventFields = z.object({
   accommodation: z.string().max(800),
   parking: z.string().max(400),
   gift_notes: z.string().max(600),
-  wave_number: z.string().max(40),
-  orange_number: z.string().max(40),
   organizer_name: z.string().max(120),
   needs: z
     .array(
@@ -210,8 +209,6 @@ const publicEvent = (event) => ({
   accommodation: event.accommodation || "",
   parking: event.parking || "",
   gift_notes: event.gift_notes || "",
-  wave_number: event.wave_number || "",
-  orange_number: event.orange_number || "",
   organizer_name: event.organizer_name || "",
 });
 
@@ -228,6 +225,20 @@ const holdsSeat = (eventId) => ({
     { status: "en_attente", created_date: { $gt: new Date(Date.now() - HOLD_MS).toISOString() } },
   ],
 });
+
+// Wave et Orange Money arrivent chez Xéwlé ; seules les espèces passent de la main à la main.
+const isMobileMoney = (method) => method === "wave" || method === "orange_money";
+
+const payoutNumbers = async (b) => {
+  const pricing = await remember("pricing", 60_000, () => loadPricing(b));
+  return { wave: pricing.payment_number, orange_money: pricing.orange_number };
+};
+
+async function mobileNumber(b, method) {
+  const number = (await payoutNumbers(b))[method];
+  if (!number) throw refuse("Ce moyen de paiement n'est pas encore ouvert", 503);
+  return number;
+}
 
 const refuse = (message, status) => Object.assign(new Error(message), { status });
 
@@ -289,7 +300,7 @@ export const listMyEvents = createServerFn({ method: "GET" })
         sum: ["guests"],
       }),
       b.entities.Gift.aggregate({
-        query: { event_id: { $in: ids } },
+        query: { event_id: { $in: ids }, status: "recu" },
         groupBy: "event_id",
         sum: ["amount"],
       }),
@@ -465,7 +476,7 @@ export const getEventDashboard = createServerFn({ method: "GET" })
           .filter((gift) => gift.status === "recu")
           .reduce((total, gift) => total + (Number(gift.amount) || 0), 0),
         giftsPending: giftList
-          .filter((gift) => gift.status !== "recu")
+          .filter((gift) => gift.status === "en_attente")
           .reduce((total, gift) => total + (Number(gift.amount) || 0), 0),
         visitsByDay: days.map((day) => ({ day, count: trend[day] ?? 0 })),
         attendanceRate,
@@ -513,6 +524,15 @@ export const deleteEvent = createServerFn({ method: "POST" })
     const event = await b.entities.Event.get(data.id);
     if (event?.created_by_id !== context.user.id && context.user.role !== "admin") {
       throw refuse("Accès réservé à l'organisateur", 403);
+    }
+    // Effacer la page effacerait aussi la trace de l'argent encaissé et les billets des acheteurs.
+    const money = { event_id: data.id, collected_by: "plateforme" };
+    const [gifts, tickets] = await Promise.all([
+      b.entities.Gift.count({ ...money, status: { $in: ["en_attente", "recu"] } }),
+      b.entities.Ticket.count({ ...money, status: { $in: ["en_attente", ...PAID] } }),
+    ]);
+    if (gifts + tickets > 0) {
+      throw refuse("Des paiements sont liés à cette page. Dépubliez-la plutôt que de la supprimer.", 409);
     }
     await Promise.all([
       b.entities.Rsvp.deleteMany({ event_id: data.id }),
@@ -583,9 +603,13 @@ async function loadPublicEvent(b, slug) {
   });
   const row = confirmed?.rows?.[0];
 
+  const numbers = await payoutNumbers(b);
+
   return {
     event: {
       ...base,
+      // Moyens ouverts seulement : le numéro n'est donné qu'à la personne qui paie.
+      mobile_methods: Object.keys(numbers).filter((method) => numbers[method] || isExampleSlug(event.slug)),
       needs: (isSupport ? event.needs ?? [] : []).map((need) => ({
         id: need.id,
         label: need.label,
@@ -682,14 +706,18 @@ export const submitGift = createServerFn({ method: "POST" })
       slug: z.string().min(1).max(140),
       sender_name: z.string().min(1).max(120),
       amount: z.number().min(500).max(20000000),
-      method: z.enum(["wave", "orange_money", "especes", "autre"]),
+      method: z.enum(["wave", "orange_money", "especes"]),
       message: z.string().max(600),
     }),
   )
   .handler(async ({ data, context }) => {
     const b = service(context);
     const event = await findEventBySlug(b, data.slug);
-    if (!event) throw Object.assign(new Error("Événement introuvable"), { status: 404 });
+    if (!event || event.published === false) throw refuse("Événement introuvable", 404);
+    // Une page d'exemple ne demande jamais d'argent réel.
+    const demo = isExampleSlug(event.slug);
+    const mobile = !demo && isMobileMoney(data.method);
+    const number = mobile ? await mobileNumber(b, data.method) : "";
     const reference = `XW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random()
       .toString(36)
       .slice(2, 4)
@@ -704,9 +732,9 @@ export const submitGift = createServerFn({ method: "POST" })
       reference,
       message: data.message,
       status: "en_attente",
-      collected_by: "organisateur",
+      collected_by: mobile ? "plateforme" : "organisateur",
     });
-    return { ok: true, reference };
+    return { ok: true, reference, number, demo };
   });
 
 export const submitPledge = createServerFn({ method: "POST" })
@@ -887,7 +915,7 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       last_name: z.string().min(1).max(80),
       phone: z.string().max(40),
       promo_code: z.string().max(30),
-      method: z.enum(["wave", "orange_money", "especes", "autre"]),
+      method: z.enum(["wave", "orange_money", "especes"]),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -935,6 +963,10 @@ export const purchaseTicket = createServerFn({ method: "POST" })
     const discount = promo ? Math.min(90, Math.max(0, Number(promo.percent) || 0)) : 0;
     const price = Math.max(0, Math.round(basePrice * (1 - discount / 100)));
 
+    const demo = isExampleSlug(event.slug);
+    const mobile = !demo && price > 0 && isMobileMoney(data.method);
+    const number = mobile ? await mobileNumber(b, data.method) : "";
+
     const created = await b.entities.Ticket.create({
       event_id: event.id,
       host_id: event.created_by_id,
@@ -952,7 +984,7 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       reference,
       // Un billet payant n'est valable qu'après confirmation du paiement ; un billet gratuit l'est tout de suite.
       status: price > 0 ? "en_attente" : "valide",
-      collected_by: "organisateur",
+      collected_by: mobile ? "plateforme" : "organisateur",
     });
     forget(`event:${data.slug}`);
 
@@ -960,8 +992,8 @@ export const purchaseTicket = createServerFn({ method: "POST" })
       ok: true,
       ticket: publicTicket(created),
       event: eventSummary(event),
-      wave_number: event.wave_number || "",
-      orange_number: event.orange_number || "",
+      number,
+      demo,
     };
   });
 
@@ -983,9 +1015,7 @@ export const getTicketByCode = createServerFn({ method: "GET" })
     const waiting = found.status === "en_attente";
     return {
       ticket: publicTicket(found),
-      payout: waiting
-        ? { wave: event.wave_number || "", orange_money: event.orange_number || "" }[found.method] || ""
-        : "",
+      payout: waiting && found.collected_by === "plateforme" ? (await payoutNumbers(b))[found.method] || "" : "",
       event: {
         ...eventSummary(event),
         kind: event.kind || "faire_part",
@@ -998,7 +1028,7 @@ export const getTicketByCode = createServerFn({ method: "GET" })
     };
   });
 
-// L'organisateur a reçu l'argent sur son propre numéro : le billet devient valable, sans rien ajouter au solde retirable.
+// Espèces reçues par l'organisateur : le billet devient valable, sans rien ajouter au solde retirable.
 export const settleTicket = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string().min(1).max(120), action: z.enum(["confirmer", "annuler"]) }))
@@ -1051,7 +1081,9 @@ export const verifyTicket = createServerFn({ method: "POST" })
     if (found.status === "en_attente" && !data.paid) return { status: "a_payer", ticket, event: info };
 
     const usedAt = new Date().toISOString();
-    const entered = await moveTicket(b, found.id, found.status, { status: "utilise", used_at: usedAt });
+    // Réglé en espèces à la porte : cet argent n'est pas passé par Xéwlé, il ne doit pas gonfler le solde.
+    const cash = found.status === "en_attente" ? { method: "especes", collected_by: "organisateur" } : {};
+    const entered = await moveTicket(b, found.id, found.status, { status: "utilise", used_at: usedAt, ...cash });
     if (!entered) return { status: "deja_utilise", ticket, event: info };
     return { status: "valide", ticket: { ...ticket, status: "utilise", used_at: usedAt }, event: info };
   });

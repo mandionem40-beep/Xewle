@@ -37,6 +37,6 @@ export const WITHDRAWAL_METHODS = [
 
 export const WITHDRAWAL_STATUS = {
   en_attente: { label: "En attente", className: "bg-amber-50 text-amber-700" },
-  traite: { label: "Payé", className: "bg-emerald-50 text-emerald-700" },
+  traite: { label: "Envoyé", className: "bg-emerald-50 text-emerald-700" },
   refuse: { label: "Refusé", className: "bg-rose-50 text-rose-700" },
 };

@@ -1,7 +1,7 @@
 // Rejoue la migration et l'import sur un vrai Postgres en mémoire, puis vérifie les règles d'accès.
 /* global URL */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -35,8 +35,10 @@ before(async () => {
     grant insert on storage.objects to authenticated;
     create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:cardinality(string_to_array(name, '/')) - 1] $$;
   `);
-  await db.exec(read("migrations/20261222230000_xewle.sql"));
+  const [first, ...next] = readdirSync(new URL("../supabase/migrations/", import.meta.url)).sort();
+  await db.exec(read(`migrations/${first}`));
   await db.exec(read("seed.sql"));
+  for (const file of next) await db.exec(read(`migrations/${file}`));
   await db.exec(`
     insert into private.admin_emails values ('admin@exemple.com', '${PREVIOUS}');
     insert into auth.users values ('${FAKE}', 'admin@exemple.com', null, '{}');
@@ -56,7 +58,7 @@ test("l'administrateur confirmé récupère ses pages", async () => {
     insert into auth.users values ('${OTHER}', 'autre@exemple.com', now(), '{}');
   `);
   const [{ count }] = await as(OWNER, `select count(*)::int from public.events where created_by_id = '${OWNER}'`);
-  assert.equal(count, 8);
+  assert.equal(count, 9);
   for (const table of ["rsvps", "gifts", "tickets", "guest_messages"]) {
     const left = await as(null, `select id from public.${table} where host_id = '${PREVIOUS}'`, "service_role");
     assert.equal(left.length, 0, table);
@@ -109,4 +111,12 @@ test("les totaux sont justes, respectent les droits et résistent à l'injection
   assert.equal(none[0].count, 0);
   await assert.rejects(as(OWNER, aggregate("'payment_providers'")), /Table inconnue/);
   await assert.rejects(as(null, aggregate("'events'")), /permission denied/);
+});
+
+test("un organisateur n'a jamais deux retraits en cours", async () => {
+  const ask = `insert into public.withdrawals (host_id, amount, method, phone) values ('${OTHER}', 500, 'wave', '770000000')`;
+  await db.exec(ask);
+  await assert.rejects(db.exec(ask), /withdrawals_one_pending/);
+  await db.exec(`update public.withdrawals set status = 'traite' where host_id = '${OTHER}'`);
+  await db.exec(ask);
 });

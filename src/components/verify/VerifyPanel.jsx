@@ -44,7 +44,7 @@ const RESULT_STYLES = {
     icon: Clock,
     label: "NON PAYÉ",
     tone: "border-amber-500/40 bg-amber-50 text-amber-800",
-    note: "Ne laissez pas entrer avant d'avoir reçu l'argent.",
+    note: "Paiement non reçu. Faites payer en espèces avant de laisser entrer.",
   },
   annule: {
     icon: XCircle,
@@ -251,7 +251,7 @@ export default function VerifyPanel() {
               onClick={() => mutation.mutate({ code: result.ticket.code, paid: true })}
               className="btn-plum mt-4 h-12 w-full rounded-full text-[14px] font-medium text-ivory disabled:opacity-60"
             >
-              {formatAmount(result.ticket.price)} reçus, laisser entrer
+              {formatAmount(result.ticket.price)} reçus en espèces, laisser entrer
             </button>
           ) : null}
 

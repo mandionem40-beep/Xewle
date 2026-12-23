@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { Lock, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { getAdminData } from "@/lib/admin-fns";
+import { getCashDesk } from "@/lib/cashier-fns";
 import { PAYMENT_PROVIDERS } from "@/lib/payment-providers";
 import { formatAmount } from "@/lib/event-utils";
+import { PaymentQueue, WithdrawalQueue } from "@/components/admin/CashDesk";
 import AdminOverview from "@/components/admin/AdminOverview";
 import CommissionCard from "@/components/admin/CommissionCard";
 import PlanRequests from "@/components/admin/PlanRequests";
@@ -10,7 +12,10 @@ import ProviderCard from "@/components/admin/ProviderCard";
 
 export const Route = createFileRoute("/_authed/admin")({
   head: () => ({ meta: [{ title: "Super administrateur · Xéwlé" }] }),
-  loader: () => getAdminData(),
+  loader: async () => {
+    const [data, desk] = await Promise.all([getAdminData(), getCashDesk()]);
+    return { ...data, ...desk };
+  },
   component: AdminPage,
 });
 
@@ -37,7 +42,8 @@ function AdminPage() {
     );
   }
 
-  const { overview, providers, pricing, planRequests } = data;
+  const { overview, providers, pricing, planRequests, payments, withdrawals } = data;
+  const canCollect = Boolean(pricing.payment_number || pricing.orange_number);
 
   return (
     <div className="space-y-6">
@@ -79,9 +85,38 @@ function AdminPage() {
         </div>
       </section>
 
+      {canCollect ? null : (
+        <a
+          href="#encaissement"
+          className="flex items-start gap-3 rounded-3xl border border-gold/60 bg-gold/15 p-5 text-[13px] leading-relaxed text-plum"
+        >
+          <Wallet className="mt-0.5 size-5 shrink-0" />
+          <span>
+            <span className="font-medium">Ajoutez votre numéro Wave ou Orange Money.</span> Tant qu'il manque, les
+            acheteurs ne peuvent payer qu'en espèces.
+          </span>
+        </a>
+      )}
+
+      <section>
+        <p className="eyebrow text-gold">Caisse</p>
+        <h2 className="mt-2 font-display text-2xl text-plum">Paiements à vérifier</h2>
+        <p className="mt-1 text-[12px] text-plum/65">
+          Retrouvez la référence dans votre Wave ou Orange Money avant de confirmer. Une place non confirmée est
+          libérée après 24 h.
+        </p>
+        <PaymentQueue payments={payments} />
+      </section>
+
+      <section>
+        <p className="eyebrow text-gold">Retraits</p>
+        <h2 className="mt-2 font-display text-2xl text-plum">Argent à envoyer</h2>
+        <WithdrawalQueue withdrawals={withdrawals} />
+      </section>
+
       <section>
         <p className="eyebrow text-gold">Formules</p>
-        <h2 className="mt-2 font-display text-2xl text-plum">Paiements à vérifier</h2>
+        <h2 className="mt-2 font-display text-2xl text-plum">Pack et Pro à activer</h2>
         <PlanRequests requests={planRequests} />
       </section>
 
@@ -105,7 +140,7 @@ function AdminPage() {
         </div>
       </section>
 
-      <section>
+      <section id="encaissement" className="scroll-mt-20">
         <div>
           <p className="eyebrow text-gold">Modèle économique</p>
           <h2 className="mt-2 font-display text-2xl text-plum">Commissions & formules</h2>

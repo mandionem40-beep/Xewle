@@ -64,7 +64,8 @@ function EventDashboardPage() {
       await router.invalidate();
       navigate({ to: "/dashboard" });
     },
-    onError: () => toast.error("La suppression a échoué. Réessayez."),
+    onError: (issue) =>
+      toast.error(/paiements/.test(issue?.message) ? issue.message : "La suppression a échoué. Réessayez."),
   });
 
   return (

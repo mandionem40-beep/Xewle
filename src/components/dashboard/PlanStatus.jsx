@@ -25,8 +25,13 @@ export default function PlanStatus({ plan }) {
         </p>
         {waiting ? (
           <p>
-            {pricing?.payment_number
-              ? `Envoyez ${formatAmount(waiting.price)} au ${pricing.payment_number} par Wave ou Orange Money, avec la référence `
+            {pricing?.payment_number || pricing?.orange_number
+              ? `Envoyez ${formatAmount(waiting.price)} ${[
+                  pricing.payment_number && `par Wave au ${pricing.payment_number}`,
+                  pricing.orange_number && `par Orange Money au ${pricing.orange_number}`,
+                ]
+                  .filter(Boolean)
+                  .join(" ou ")}, avec la référence `
               : `Montant : ${formatAmount(waiting.price)}. Référence de votre demande : `}
             <span className="whitespace-nowrap font-medium text-plum">{waiting.reference}</span>. La formule
             s'active dès que Xéwlé a reçu le paiement.

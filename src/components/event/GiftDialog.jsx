@@ -27,26 +27,27 @@ export default function GiftDialog({ event }) {
   const [amount, setAmount] = useState(isSupport ? 5000 : 10000);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [method, setMethod] = useState("wave");
+  const [method, setMethod] = useState(event.mobile_methods?.[0] ?? "especes");
   const [reference, setReference] = useState("");
+  const [payoutNumber, setPayoutNumber] = useState("");
+  const [demo, setDemo] = useState(false);
   const [error, setError] = useState("");
 
   const methods = [
     { value: "wave", label: t("gift.wave") },
     { value: "orange_money", label: t("gift.orange") },
     { value: "especes", label: t("gift.cash") },
-    { value: "autre", label: t("gift.other") },
-  ];
+  ].filter((item) => item.value === "especes" || event.mobile_methods?.includes(item.value));
 
   const methodLabel = methods.find((item) => item.value === method)?.label ?? "";
-  const payoutNumber =
-    method === "wave" ? event.wave_number : method === "orange_money" ? event.orange_number : "";
   const isMobileMoney = method === "wave" || method === "orange_money";
 
   const mutation = useMutation({
     mutationFn: (payload) => submitGift({ data: payload }),
     onSuccess: (result) => {
       setReference(result?.reference ?? "");
+      setPayoutNumber(result?.number ?? "");
+      setDemo(result?.demo === true);
       setDone(true);
     },
     onError: () => setError(t("gift.error")),
@@ -116,20 +117,16 @@ export default function GiftDialog({ event }) {
             <p className="mt-4 font-display text-2xl text-plum">{formatAmount(amount)}</p>
 
             <div className="mt-4 rounded-2xl border border-plum/10 bg-ivory/60 p-4 text-left">
-              {isMobileMoney ? (
-                payoutNumber ? (
-                  <p className="text-[12px] leading-relaxed text-plum/70">
-                    {t("gift.instructions", {
-                      amount: formatAmount(amount),
-                      number: payoutNumber,
-                      method: methodLabel,
-                    })}
-                  </p>
-                ) : (
-                  <p className="text-[12px] leading-relaxed text-plum/70">
-                    {t("gift.noNumber", { method: methodLabel })}
-                  </p>
-                )
+              {demo ? (
+                <p className="text-[13px] leading-relaxed text-plum/75">{t("gift.demo")}</p>
+              ) : isMobileMoney ? (
+                <p className="text-[13px] leading-relaxed text-plum/75">
+                  {t("gift.instructions", {
+                    amount: formatAmount(amount),
+                    number: payoutNumber,
+                    method: methodLabel,
+                  })}
+                </p>
               ) : (
                 <p className="text-[12px] leading-relaxed text-plum/70">{t("gift.cashNote")}</p>
               )}
@@ -142,7 +139,7 @@ export default function GiftDialog({ event }) {
               ) : null}
             </div>
 
-            <p className="mt-3 text-[11px] leading-relaxed text-plum/45">{t("gift.pending")}</p>
+            {isMobileMoney && !demo ? <p className="mt-3 text-[12px] leading-relaxed text-plum/60">{t("gift.pending")}</p> : null}
 
             <button
               type="button"

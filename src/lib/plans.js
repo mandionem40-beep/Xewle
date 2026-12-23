@@ -1,6 +1,6 @@
 // Modèle économique de Xéwlé : formules, prix et taux de commission.
 // L'acheteur paie toujours le prix affiché ; la commission est déduite
-// des recettes de l'organisateur au moment du retrait.
+// de chaque paiement encaissé pour l'organisateur.
 
 export const SETTINGS_KEY = "commissions";
 
@@ -85,7 +85,9 @@ export function normalizePricing(record) {
     commissions,
     pack_price: toPrice(record?.pack_price, DEFAULT_PRICING.pack_price),
     pro_price: toPrice(record?.pro_price, DEFAULT_PRICING.pro_price),
+    // Numéros de Xéwlé qui reçoivent tous les paiements : Wave, puis Orange Money.
     payment_number: String(record?.payment_number || "").trim().slice(0, 40),
+    orange_number: String(record?.orange_number || "").trim().slice(0, 40),
   };
 }
 

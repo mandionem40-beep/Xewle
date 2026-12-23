@@ -15,7 +15,7 @@ const QUESTIONS = [
   },
   {
     q: "Comment sont reçus les cadeaux et les paiements ?",
-    a: "Ils arrivent sur le numéro Wave ou Orange Money que vous indiquez. Vous confirmez la réception dans votre espace, et le billet de l'acheteur devient valable.",
+    a: "Xéwlé encaisse les paiements Wave et Orange Money pour vous : votre numéro n'est jamais affiché. Chaque paiement vérifié s'ajoute à votre solde, puis vous demandez votre retrait depuis votre espace.",
   },
   {
     q: "Comment contrôler les billets à l'entrée ?",
