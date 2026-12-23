@@ -25,6 +25,15 @@ import { Route as ESlugRouteImport } from './routes/e.$slug'
 import { Route as EntreeTokenRouteImport } from './routes/entree.$token'
 import { Route as PaiementIdRouteImport } from './routes/paiement.$id'
 import { Route as TicketCodeRouteImport } from './routes/ticket.$code'
+import { Route as AuthedAdminIndexRouteImport } from './routes/_authed/admin.index'
+import { Route as AuthedAdminActiviteRouteImport } from './routes/_authed/admin.activite'
+import { Route as AuthedAdminArgentRouteImport } from './routes/_authed/admin.argent'
+import { Route as AuthedAdminCarteRouteImport } from './routes/_authed/admin.carte'
+import { Route as AuthedAdminEvenementsRouteImport } from './routes/_authed/admin.evenements'
+import { Route as AuthedAdminFormulesRouteImport } from './routes/_authed/admin.formules'
+import { Route as AuthedAdminReglagesRouteImport } from './routes/_authed/admin.reglages'
+import { Route as AuthedAdminRetraitsRouteImport } from './routes/_authed/admin.retraits'
+import { Route as AuthedAdminUtilisateursRouteImport } from './routes/_authed/admin.utilisateurs'
 import { Route as AuthedEvenementsEventIdRouteImport } from './routes/_authed/evenements.$eventId'
 import { Route as AuthedEvenementsNouveauRouteImport } from './routes/_authed/evenements.nouveau'
 import { Route as AuthedEvenementsEventIdModifierRouteImport } from './routes/_authed/evenements.$eventId_.modifier'
@@ -108,6 +117,51 @@ const TicketCodeRoute = TicketCodeRouteImport.update({
   path: '/ticket/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedAdminIndexRoute = AuthedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminActiviteRoute = AuthedAdminActiviteRouteImport.update({
+  id: '/activite',
+  path: '/activite',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminArgentRoute = AuthedAdminArgentRouteImport.update({
+  id: '/argent',
+  path: '/argent',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminCarteRoute = AuthedAdminCarteRouteImport.update({
+  id: '/carte',
+  path: '/carte',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminEvenementsRoute = AuthedAdminEvenementsRouteImport.update({
+  id: '/evenements',
+  path: '/evenements',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminFormulesRoute = AuthedAdminFormulesRouteImport.update({
+  id: '/formules',
+  path: '/formules',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminReglagesRoute = AuthedAdminReglagesRouteImport.update({
+  id: '/reglages',
+  path: '/reglages',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminRetraitsRoute = AuthedAdminRetraitsRouteImport.update({
+  id: '/retraits',
+  path: '/retraits',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
+const AuthedAdminUtilisateursRoute = AuthedAdminUtilisateursRouteImport.update({
+  id: '/utilisateurs',
+  path: '/utilisateurs',
+  getParentRoute: () => AuthedAdminRoute,
+} as any)
 const AuthedEvenementsEventIdRoute = AuthedEvenementsEventIdRouteImport.update({
   id: '/evenements/$eventId',
   path: '/evenements/$eventId',
@@ -133,7 +187,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/verifier': typeof VerifierRoute
-  '/admin': typeof AuthedAdminRoute
+  '/admin': typeof AuthedAdminRouteWithChildren
   '/dashboard': typeof AuthedDashboardRoute
   '/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
@@ -141,8 +195,17 @@ export interface FileRoutesByFullPath {
   '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
+  '/admin/activite': typeof AuthedAdminActiviteRoute
+  '/admin/argent': typeof AuthedAdminArgentRoute
+  '/admin/carte': typeof AuthedAdminCarteRoute
+  '/admin/evenements': typeof AuthedAdminEvenementsRoute
+  '/admin/formules': typeof AuthedAdminFormulesRoute
+  '/admin/reglages': typeof AuthedAdminReglagesRoute
+  '/admin/retraits': typeof AuthedAdminRetraitsRoute
+  '/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
   '/evenements/nouveau': typeof AuthedEvenementsNouveauRoute
+  '/admin/': typeof AuthedAdminIndexRoute
   '/evenements/$eventId/modifier': typeof AuthedEvenementsEventIdModifierRoute
 }
 export interface FileRoutesByTo {
@@ -153,7 +216,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/verifier': typeof VerifierRoute
-  '/admin': typeof AuthedAdminRoute
   '/dashboard': typeof AuthedDashboardRoute
   '/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
@@ -161,8 +223,17 @@ export interface FileRoutesByTo {
   '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
+  '/admin/activite': typeof AuthedAdminActiviteRoute
+  '/admin/argent': typeof AuthedAdminArgentRoute
+  '/admin/carte': typeof AuthedAdminCarteRoute
+  '/admin/evenements': typeof AuthedAdminEvenementsRoute
+  '/admin/formules': typeof AuthedAdminFormulesRoute
+  '/admin/reglages': typeof AuthedAdminReglagesRoute
+  '/admin/retraits': typeof AuthedAdminRetraitsRoute
+  '/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
   '/evenements/nouveau': typeof AuthedEvenementsNouveauRoute
+  '/admin': typeof AuthedAdminIndexRoute
   '/evenements/$eventId/modifier': typeof AuthedEvenementsEventIdModifierRoute
 }
 export interface FileRoutesById {
@@ -175,7 +246,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/tarifs': typeof TarifsRoute
   '/verifier': typeof VerifierRoute
-  '/_authed/admin': typeof AuthedAdminRoute
+  '/_authed/admin': typeof AuthedAdminRouteWithChildren
   '/_authed/dashboard': typeof AuthedDashboardRoute
   '/_authed/profil': typeof AuthedProfilRoute
   '/api/paiement': typeof ApiPaiementRoute
@@ -183,8 +254,17 @@ export interface FileRoutesById {
   '/entree/$token': typeof EntreeTokenRoute
   '/paiement/$id': typeof PaiementIdRoute
   '/ticket/$code': typeof TicketCodeRoute
+  '/_authed/admin/activite': typeof AuthedAdminActiviteRoute
+  '/_authed/admin/argent': typeof AuthedAdminArgentRoute
+  '/_authed/admin/carte': typeof AuthedAdminCarteRoute
+  '/_authed/admin/evenements': typeof AuthedAdminEvenementsRoute
+  '/_authed/admin/formules': typeof AuthedAdminFormulesRoute
+  '/_authed/admin/reglages': typeof AuthedAdminReglagesRoute
+  '/_authed/admin/retraits': typeof AuthedAdminRetraitsRoute
+  '/_authed/admin/utilisateurs': typeof AuthedAdminUtilisateursRoute
   '/_authed/evenements/$eventId': typeof AuthedEvenementsEventIdRoute
   '/_authed/evenements/nouveau': typeof AuthedEvenementsNouveauRoute
+  '/_authed/admin/': typeof AuthedAdminIndexRoute
   '/_authed/evenements/$eventId_/modifier': typeof AuthedEvenementsEventIdModifierRoute
 }
 export interface FileRouteTypes {
@@ -205,8 +285,17 @@ export interface FileRouteTypes {
     | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
+    | '/admin/activite'
+    | '/admin/argent'
+    | '/admin/carte'
+    | '/admin/evenements'
+    | '/admin/formules'
+    | '/admin/reglages'
+    | '/admin/retraits'
+    | '/admin/utilisateurs'
     | '/evenements/$eventId'
     | '/evenements/nouveau'
+    | '/admin/'
     | '/evenements/$eventId/modifier'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -217,7 +306,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/tarifs'
     | '/verifier'
-    | '/admin'
     | '/dashboard'
     | '/profil'
     | '/api/paiement'
@@ -225,8 +313,17 @@ export interface FileRouteTypes {
     | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
+    | '/admin/activite'
+    | '/admin/argent'
+    | '/admin/carte'
+    | '/admin/evenements'
+    | '/admin/formules'
+    | '/admin/reglages'
+    | '/admin/retraits'
+    | '/admin/utilisateurs'
     | '/evenements/$eventId'
     | '/evenements/nouveau'
+    | '/admin'
     | '/evenements/$eventId/modifier'
   id:
     | '__root__'
@@ -246,8 +343,17 @@ export interface FileRouteTypes {
     | '/entree/$token'
     | '/paiement/$id'
     | '/ticket/$code'
+    | '/_authed/admin/activite'
+    | '/_authed/admin/argent'
+    | '/_authed/admin/carte'
+    | '/_authed/admin/evenements'
+    | '/_authed/admin/formules'
+    | '/_authed/admin/reglages'
+    | '/_authed/admin/retraits'
+    | '/_authed/admin/utilisateurs'
     | '/_authed/evenements/$eventId'
     | '/_authed/evenements/nouveau'
+    | '/_authed/admin/'
     | '/_authed/evenements/$eventId_/modifier'
   fileRoutesById: FileRoutesById
 }
@@ -381,6 +487,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/admin/': {
+      id: '/_authed/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthedAdminIndexRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/activite': {
+      id: '/_authed/admin/activite'
+      path: '/activite'
+      fullPath: '/admin/activite'
+      preLoaderRoute: typeof AuthedAdminActiviteRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/argent': {
+      id: '/_authed/admin/argent'
+      path: '/argent'
+      fullPath: '/admin/argent'
+      preLoaderRoute: typeof AuthedAdminArgentRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/carte': {
+      id: '/_authed/admin/carte'
+      path: '/carte'
+      fullPath: '/admin/carte'
+      preLoaderRoute: typeof AuthedAdminCarteRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/evenements': {
+      id: '/_authed/admin/evenements'
+      path: '/evenements'
+      fullPath: '/admin/evenements'
+      preLoaderRoute: typeof AuthedAdminEvenementsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/formules': {
+      id: '/_authed/admin/formules'
+      path: '/formules'
+      fullPath: '/admin/formules'
+      preLoaderRoute: typeof AuthedAdminFormulesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/reglages': {
+      id: '/_authed/admin/reglages'
+      path: '/reglages'
+      fullPath: '/admin/reglages'
+      preLoaderRoute: typeof AuthedAdminReglagesRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/retraits': {
+      id: '/_authed/admin/retraits'
+      path: '/retraits'
+      fullPath: '/admin/retraits'
+      preLoaderRoute: typeof AuthedAdminRetraitsRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
+    '/_authed/admin/utilisateurs': {
+      id: '/_authed/admin/utilisateurs'
+      path: '/utilisateurs'
+      fullPath: '/admin/utilisateurs'
+      preLoaderRoute: typeof AuthedAdminUtilisateursRouteImport
+      parentRoute: typeof AuthedAdminRoute
+    }
     '/_authed/evenements/$eventId': {
       id: '/_authed/evenements/$eventId'
       path: '/evenements/$eventId'
@@ -405,8 +574,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthedAdminRouteChildren {
+  AuthedAdminActiviteRoute: typeof AuthedAdminActiviteRoute
+  AuthedAdminArgentRoute: typeof AuthedAdminArgentRoute
+  AuthedAdminCarteRoute: typeof AuthedAdminCarteRoute
+  AuthedAdminEvenementsRoute: typeof AuthedAdminEvenementsRoute
+  AuthedAdminFormulesRoute: typeof AuthedAdminFormulesRoute
+  AuthedAdminReglagesRoute: typeof AuthedAdminReglagesRoute
+  AuthedAdminRetraitsRoute: typeof AuthedAdminRetraitsRoute
+  AuthedAdminUtilisateursRoute: typeof AuthedAdminUtilisateursRoute
+  AuthedAdminIndexRoute: typeof AuthedAdminIndexRoute
+}
+
+const AuthedAdminRouteChildren: AuthedAdminRouteChildren = {
+  AuthedAdminActiviteRoute: AuthedAdminActiviteRoute,
+  AuthedAdminArgentRoute: AuthedAdminArgentRoute,
+  AuthedAdminCarteRoute: AuthedAdminCarteRoute,
+  AuthedAdminEvenementsRoute: AuthedAdminEvenementsRoute,
+  AuthedAdminFormulesRoute: AuthedAdminFormulesRoute,
+  AuthedAdminReglagesRoute: AuthedAdminReglagesRoute,
+  AuthedAdminRetraitsRoute: AuthedAdminRetraitsRoute,
+  AuthedAdminUtilisateursRoute: AuthedAdminUtilisateursRoute,
+  AuthedAdminIndexRoute: AuthedAdminIndexRoute,
+}
+
+const AuthedAdminRouteWithChildren = AuthedAdminRoute._addFileChildren(
+  AuthedAdminRouteChildren,
+)
+
 interface AuthedRouteChildren {
-  AuthedAdminRoute: typeof AuthedAdminRoute
+  AuthedAdminRoute: typeof AuthedAdminRouteWithChildren
   AuthedDashboardRoute: typeof AuthedDashboardRoute
   AuthedProfilRoute: typeof AuthedProfilRoute
   AuthedEvenementsEventIdRoute: typeof AuthedEvenementsEventIdRoute
@@ -415,7 +612,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedAdminRoute: AuthedAdminRoute,
+  AuthedAdminRoute: AuthedAdminRouteWithChildren,
   AuthedDashboardRoute: AuthedDashboardRoute,
   AuthedProfilRoute: AuthedProfilRoute,
   AuthedEvenementsEventIdRoute: AuthedEvenementsEventIdRoute,

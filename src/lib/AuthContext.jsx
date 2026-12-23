@@ -10,7 +10,7 @@ export const authQuery = queryOptions({
     if (!data.session) return { user: null };
     const { data: profile, error, status } = await supabase()
       .from("profiles")
-      .select("id, email, full_name, role")
+      .select("id, email, full_name, role, suspended")
       .eq("id", data.session.user.id)
       .maybeSingle();
     if (status === 401) return { user: null };

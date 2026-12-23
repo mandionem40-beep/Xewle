@@ -7,6 +7,7 @@ import { CLOSED, onlinePaymentOpen, refreshTarget, startCheckout } from "@/lib/c
 import { gateReport } from "@/lib/gate.server";
 import { forget, remember } from "@/lib/memo";
 import { eventHasEnded, eventSummary, publicTicket } from "@/lib/ticket-shape";
+import { visitOrigin } from "@/lib/visit-origin.server";
 import { activePlan, loadPricing, planPrice } from "@/lib/plans";
 
 const asArray = (result) => (Array.isArray(result) ? result : result?.items ?? []);
@@ -281,7 +282,9 @@ async function requestPlan(context, eventId, plan) {
 
 async function findEventBySlug(b, slug) {
   const result = await b.entities.Event.filter({ slug }, { limit: 1 });
-  return asArray(result)[0] ?? null;
+  const event = asArray(result)[0];
+  // Une page suspendue par Xéwlé n'existe plus pour le public.
+  return event && !event.suspended ? event : null;
 }
 
 export const listMyEvents = createServerFn({ method: "GET" })
@@ -645,8 +648,10 @@ export const getPublicEvent = createServerFn({ method: "GET" })
   );
 
 export const recordVisit = createServerFn({ method: "POST" })
-  .validator(z.object({ slug: z.string().min(1).max(140) }))
+  .validator(z.object({ slug: z.string().min(1).max(140), referrer: z.string().max(500).optional() }))
   .handler(async ({ data, context }) => {
+    const origin = visitOrigin(data.referrer);
+    if (!origin) return { ok: false };
     const b = service(context);
     const event = await remember(`owner:${data.slug}`, 300_000, async () => {
       const found = await findEventBySlug(b, data.slug);
@@ -656,8 +661,17 @@ export const recordVisit = createServerFn({ method: "POST" })
     await b.entities.Visit.create({
       event_id: event.id,
       host_id: event.created_by_id,
-      source: "lien",
+      ...origin,
     });
+    return { ok: true };
+  });
+
+// Pages de présentation : sert à savoir combien de curieux deviennent organisateurs.
+export const recordPage = createServerFn({ method: "POST" })
+  .validator(z.object({ page: z.enum(["accueil", "tarifs", "inscription"]), referrer: z.string().max(500).optional() }))
+  .handler(async ({ data, context }) => {
+    const origin = visitOrigin(data.referrer);
+    if (origin) await service(context).entities.Visit.create({ page: data.page, ...origin });
     return { ok: true };
   });
 

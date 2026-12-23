@@ -29,23 +29,10 @@ export const getAdminData = createServerFn({ method: "GET" })
     if (context.user.role !== "admin") return { allowed: false };
 
     const b = context.getDb().asServiceRole;
-    const [organizers, events, tickets, pending, providers, giftTotals, ticketTotals, planQueue] =
-      await Promise.all([
-        b.entities.Event.list({ distinct: "created_by_id" }),
-        b.entities.Event.count({}),
-        b.entities.Ticket.count({ status: { $in: ["valide", "utilise"] } }),
-        b.entities.Withdrawal.aggregate({
-          query: { status: "en_attente" },
-          sum: ["amount"],
-        }),
-        b.entities.PaymentProvider.list("-updated_date", 50),
-        b.entities.Gift.aggregate({ query: { status: "recu" }, sum: ["amount"] }),
-        b.entities.Ticket.aggregate({
-          query: { status: { $in: ["valide", "utilise"] } },
-          sum: ["price"],
-        }),
-        b.entities.PlanActivation.filter({ status: "en_attente" }, { sort: "created_date", limit: 50 }),
-      ]);
+    const [providers, planQueue] = await Promise.all([
+      b.entities.PaymentProvider.list("-updated_date", 50),
+      b.entities.PlanActivation.filter({ status: "en_attente" }, { sort: "created_date", limit: 50 }),
+    ]);
 
     const pricing = await loadPricing(b);
 
@@ -72,15 +59,6 @@ export const getAdminData = createServerFn({ method: "GET" })
         organizer: hosts[item.host_id]?.email || "Organisateur inconnu",
         event: requestedEvents[item.event_id]?.names || "",
       })),
-      overview: {
-        organizers: asArray(organizers).length,
-        events: Number(events) || 0,
-        tickets: Number(tickets) || 0,
-        pendingWithdrawals: pending?.rows?.[0]?.count ?? 0,
-        pendingAmount: pending?.rows?.[0]?.sum_amount ?? 0,
-        gifts: giftTotals?.rows?.[0]?.sum_amount ?? 0,
-        revenue: ticketTotals?.rows?.[0]?.sum_price ?? 0,
-      },
       providers: asArray(providers).map(publicProvider),
     };
   });

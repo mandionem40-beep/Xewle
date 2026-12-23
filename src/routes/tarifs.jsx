@@ -1,3 +1,4 @@
+import { usePageVisit } from "@/lib/use-page-visit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Crown, Sparkles, Wallet } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/tarifs")({
 });
 
 function PricingPage() {
+  usePageVisit("tarifs");
   const pricing = Route.useLoaderData();
   const example = planRates(pricing, "decouverte");
   const gross = 500000;

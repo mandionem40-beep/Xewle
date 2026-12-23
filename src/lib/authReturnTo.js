@@ -22,6 +22,9 @@ export function safeReturnTo() {
   return path === "/" ? "/dashboard" : path;
 }
 
+// Sans destination précise, le super administrateur arrive sur l'accueil de son panneau.
+export const homeFor = (user, returnTo) => (user?.role === "admin" && returnTo === "/dashboard" ? "/admin" : returnTo);
+
 export const returnToSearch = (returnTo) => (returnTo && returnTo !== "/" ? { returnTo } : {});
 
 // Adresse complète d'une page de compte, pour les liens envoyés par e-mail et le retour de Google.

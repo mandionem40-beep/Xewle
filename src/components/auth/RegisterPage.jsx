@@ -5,10 +5,12 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { EmailField, newPasswordError, PASSWORD_MIN, PasswordField } from "@/components/auth/fields";
 import { AuthError, AuthLink, GoogleChoice, SubmitButton } from "@/components/auth/parts";
 import { authMessage } from "@/lib/auth-messages";
+import { usePageVisit } from "@/lib/use-page-visit";
 import { authUrl, safeReturnTo } from "@/lib/authReturnTo";
 import { supabase } from "@/lib/supabase";
 
 export function RegisterPage() {
+  usePageVisit("inscription");
   const returnTo = safeReturnTo();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

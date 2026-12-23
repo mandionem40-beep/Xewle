@@ -125,8 +125,11 @@ const entities = (client) =>
   Object.fromEntries(Object.keys(TABLES).map((name) => [name, entity(client, name)]));
 
 let service;
-const serviceEntities = () =>
-  (service ??= entities(createClient(required("VITE_SUPABASE_URL"), required("SUPABASE_SECRET_KEY"), OPTIONS)));
+let serviceClient;
+const serviceEntities = () => {
+  serviceClient ??= createClient(required("VITE_SUPABASE_URL"), required("SUPABASE_SECRET_KEY"), OPTIONS);
+  return (service ??= entities(serviceClient));
+};
 
 export function createDb(request) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
@@ -144,6 +147,10 @@ export function createDb(request) {
     asServiceRole: {
       get entities() {
         return serviceEntities();
+      },
+      rpc: (name, args) => {
+        serviceEntities();
+        return run(serviceClient.rpc(name, args));
       },
     },
     async currentUser() {

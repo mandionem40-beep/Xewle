@@ -62,7 +62,7 @@ function InvitationPage() {
   ) : null;
 
   useEffect(() => {
-    recordVisit({ data: { slug: event.slug } }).catch(() => {});
+    recordVisit({ data: { slug: event.slug, referrer: document.referrer.slice(0, 500) } }).catch(() => {});
   }, [event.slug]);
 
   return (

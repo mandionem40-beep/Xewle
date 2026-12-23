@@ -17,11 +17,11 @@ export default function PlanRequests({ requests }) {
   });
 
   if (!requests?.length) {
-    return <p className="surface-card mt-4 rounded-3xl p-5 text-[13px] text-plum/60">Aucune demande en attente.</p>;
+    return <p className="rounded-2xl bg-plum/[0.04] px-4 py-6 text-center text-[13px] text-plum/65">Aucune demande en attente.</p>;
   }
 
   return (
-    <ul className="mt-4 space-y-3">
+    <ul className="space-y-3">
       {requests.map((item) => (
         <li key={item.id} className="surface-card rounded-3xl p-5">
           <div className="flex items-baseline justify-between gap-3">

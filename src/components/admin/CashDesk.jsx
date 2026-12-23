@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { decideWithdrawal } from "@/lib/cashier-fns";
 import { recheckPayments } from "@/lib/checkout-fns";
+import { markRefunded } from "@/lib/pilot-fns";
 import { copyText } from "@/lib/clipboard";
 import { formatAmount } from "@/lib/event-utils";
 import { providerLabel } from "@/lib/payment-providers";
@@ -42,9 +43,17 @@ export function ReceiptList({ receipts }) {
     },
     onError: () => toast.error("La vérification a échoué. Réessayez."),
   });
+  const refund = useMutation({
+    mutationFn: (id) => markRefunded({ data: { id } }),
+    onSuccess: () => {
+      toast.success("Remboursement noté dans les sorties.");
+      return router.invalidate();
+    },
+    onError: (issue) => toast.error(issue?.message || "L'opération a échoué. Réessayez."),
+  });
 
   return (
-    <div className="surface-card mt-4 rounded-3xl p-5">
+    <div className="rounded-3xl">
       {receipts.length ? (
         <ul className="divide-y divide-plum/10">
           {receipts.map((item) => (
@@ -56,7 +65,17 @@ export function ReceiptList({ receipts }) {
                   {item.test ? " · test" : ""}
                 </p>
                 {item.refund ? (
-                  <p className="mt-1 text-[12px] font-medium text-rose-700">Payé deux fois : à rembourser</p>
+                  <>
+                    <p className="mt-1 text-[12px] font-medium text-rose-700">Payé deux fois : à rembourser</p>
+                    <button
+                      type="button"
+                      disabled={refund.isPending}
+                      onClick={() => refund.mutate(item.id)}
+                      className="btn-glass mt-2 h-10 rounded-full border border-plum/15 px-4 text-[13px] text-plum disabled:opacity-50"
+                    >
+                      J'ai remboursé
+                    </button>
+                  </>
                 ) : null}
               </div>
               <p className="shrink-0 font-display text-[16px] text-plum">{formatAmount(item.amount)}</p>

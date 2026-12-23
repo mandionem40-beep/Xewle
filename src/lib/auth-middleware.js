@@ -28,5 +28,20 @@ export const requireUser = createMiddleware({ type: "function" }).server(async (
     setResponseStatus(401);
     throw Object.assign(new Error("Unauthorized"), { status: 401, code: "UNAUTHORIZED" });
   }
+  if (user.suspended) {
+    setResponseStatus(403);
+    throw Object.assign(new Error("Votre compte est suspendu. Contactez Xéwlé."), { status: 403 });
+  }
   return next({ context: { user } });
 });
+
+// Réservé au super administrateur.
+export const requireAdmin = createMiddleware({ type: "function" })
+  .middleware([requireUser])
+  .server(({ next, context }) => {
+    if (context.user.role !== "admin") {
+      setResponseStatus(403);
+      throw Object.assign(new Error("Accès réservé"), { status: 403 });
+    }
+    return next();
+  });

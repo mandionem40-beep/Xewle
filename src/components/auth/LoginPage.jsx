@@ -5,7 +5,7 @@ import { EmailField, PasswordField } from "@/components/auth/fields";
 import { AuthError, AuthLink, GoogleChoice, SubmitButton } from "@/components/auth/parts";
 import { useAuth } from "@/lib/AuthContext";
 import { authMessage } from "@/lib/auth-messages";
-import { safeReturnTo } from "@/lib/authReturnTo";
+import { homeFor, safeReturnTo } from "@/lib/authReturnTo";
 import { supabase } from "@/lib/supabase";
 
 // Google et les liens reçus par e-mail reviennent ici, avec l'erreur éventuelle dans l'adresse.
@@ -16,23 +16,24 @@ const linkError = () => {
 
 export function LoginPage() {
   const returnTo = safeReturnTo();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(linkError);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated) window.location.replace(returnTo);
-  }, [isAuthenticated, returnTo]);
+    if (isAuthenticated) window.location.replace(homeFor(user, returnTo));
+  }, [isAuthenticated, user, returnTo]);
 
   async function submit(event) {
     event.preventDefault();
     setError("");
     setBusy(true);
-    const { error: failure } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error: failure } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
     if (!failure) {
-      window.location.href = returnTo;
+      const { data: profile } = await supabase().from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      window.location.href = homeFor(profile, returnTo);
       return;
     }
     setError(authMessage(failure, "E-mail ou mot de passe incorrect."));

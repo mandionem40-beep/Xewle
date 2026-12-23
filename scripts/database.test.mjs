@@ -27,7 +27,7 @@ before(async () => {
     create schema auth; create schema storage;
     grant usage on schema auth, public, storage to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb, last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
     create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text);
@@ -127,4 +127,44 @@ test("les liens des agents et le journal d'entrée restent invisibles hors du se
     await assert.rejects(as(OWNER, `select * from public.${table}`), /permission denied/);
     await assert.rejects(as(null, `select * from public.${table}`), /permission denied/);
   }
+});
+
+test("le pilotage mesure l'argent réel, sans les exemples, et reste réservé au serveur", async () => {
+  const rows = async (sql) => (await as(null, sql, "service_role"))[0].r;
+  await db.exec(`
+    insert into public.events (id, slug, names, kind, event_date, created_by_id) values ('pay1', 'vrai-concert', 'Vrai concert', 'billetterie', '2027-01-01', '${OTHER}');
+    insert into public.tickets (id, event_id, host_id, price, fee, buyer_first_name, code, code_key, status, collected_by, method)
+      values ('tk1', 'pay1', '${OTHER}', 10000, 600, 'Awa', 'P1', 'P1', 'valide', 'plateforme', 'en_ligne');
+    insert into public.checkouts (id, kind, target_id, provider, mode, token, url, amount, status, paid_at) values
+      ('c1', 'Ticket', 'tk1', 'paydunya', 'live', 't', 'u', 10000, 'paye', now()),
+      ('c2', 'Ticket', 'tk1', 'paydunya', 'live', 't', 'u', 10000, 'rembourse', now()),
+      ('c3', 'Test', '', 'paydunya', 'live', 't', 'u', 500, 'paye', now()),
+      ('c4', 'Ticket', 'tk1', 'paydunya', 'test', 't', 'u', 7000, 'paye', now());
+    update public.checkouts set refunded_at = now() where id = 'c2';
+    update public.withdrawals set status = 'refuse';
+    insert into public.withdrawals (host_id, amount, method, phone, status, processed_at) values ('${OTHER}', 4000, 'wave', '7', 'traite', now()::text);
+  `);
+  const report = await rows("select public.admin_report(30, array['exemple-match']) r");
+  assert.equal(report.series.length, 60);
+  const today = report.series.at(-1);
+  assert.deepEqual([today.money_in, today.money_out, today.earned, today.tickets >= 1], [20000, 14000, 600, true]);
+  assert.equal(report.totals.owed, 5400);
+  assert.equal(report.top_events[0].names, "Vrai concert");
+  assert.equal(report.plans.decouverte, 1);
+  const users = await rows("select public.admin_users('autre', '', 'gains', 10, 0) r");
+  assert.deepEqual([users.total, users.items[0].earned, users.items[0].withdrawn], [1, 600, 4000]);
+  assert.equal((await rows("select public.admin_events('concert', '', 'gains', '{}', 10, 0) r")).items[0].sales, 20000);
+  assert.ok((await rows("select public.admin_activity('', now() + interval '1 day', '{}', 50) r")).length > 5);
+  assert.equal((await rows("select public.admin_ledger(30) r")).length, 4);
+  for (const call of ["admin_report(30, '{}')", "admin_users('', '', '', 1, 0)", "admin_ledger(30)"]) {
+    await assert.rejects(as(OWNER, `select public.${call}`), /permission denied/);
+  }
+});
+
+test("un compte suspendu ne lève pas sa suspension et n'écrit plus", async () => {
+  await db.exec("update public.events set suspended = true where id = 'pay1'");
+  const [row] = await as(OTHER, "update public.events set suspended = false, title = 'x' where id = 'pay1' returning suspended");
+  assert.equal(row.suspended, true);
+  await db.exec(`update public.profiles set suspended = true where id = '${OTHER}'`);
+  await assert.rejects(as(OTHER, "update public.events set title = 'y' where id = 'pay1' returning id"), /Compte suspendu/);
 });

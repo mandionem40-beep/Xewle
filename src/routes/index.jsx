@@ -7,6 +7,7 @@ import Examples from "@/components/landing/Examples";
 import Features from "@/components/landing/Features";
 import Steps from "@/components/landing/Steps";
 import Faq from "@/components/landing/Faq";
+import { usePageVisit } from "@/lib/use-page-visit";
 import CtaBand from "@/components/landing/CtaBand";
 
 export const Route = createFileRoute("/")({
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  usePageVisit("accueil");
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
